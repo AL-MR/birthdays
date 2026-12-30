@@ -314,8 +314,9 @@ test('a shared link is never saved silently, and the example cannot leak into it
 test('looking at a shared family leads safely back to the own one, as it was left',async({page})=>{
  const family=[omar,amina,...crowd(11)];await keep(page,family);const link=page.url(),search=page.locator('#family-search');await search.fill('Omar');await expect(names(page)).toHaveCount(1);
  await openLink(page,[guest]);await page.locator('#view-link').click();await expect(names(page)).toHaveText(['Guest']);await expect(search).toBeHidden();const shared=page.url();
- // Messages that follow within a moment are spoken together, so wait for the end of this one.
- await expect(said(page)).toHaveText(['Your own family has not changed.']);
+ // Messages that follow within a moment are spoken together, so wait until this one was heard,
+ // alone or after the one with which the page begins.
+ await expect(said(page)).toHaveText([/Your own family has not changed\.$/]);
  // Changing one's mind about adding them changes nothing.
  await page.locator('#notice button').filter({hasText:'Add to my family'}).click();await page.locator('#close-modal').click();await expect(names(page)).toHaveText(['Guest']);
  // When the own family cannot be read, nobody is shown an empty one.
