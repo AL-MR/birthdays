@@ -1,0 +1,12 @@
+.sites-runtime/
+*.tar.gz
+*.tar
+__pycache__/
+node_modules/
+playwright-report/
+test-results/
+# About the versions before 2.0.0 and their host. Only the first repository has them.
+.openai/
+design-review/
+scripts/design-review.mjs
+scripts/check-design-report.mjs

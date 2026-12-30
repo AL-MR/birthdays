@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#2e2442">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Your family's ages and birthdays in the Gregorian and Hijri calendars. No account, works offline, and stays on your device.">
+<!-- What chats show for a shared link. Never add og:url or a canonical link:
+     some browsers and chats would then share or open that address, without the
+     family after the #. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kul Aam · كل عام">
+<meta property="og:description" content="Family ages and birthdays in the Gregorian and Hijri calendars. أعمار العائلة وأعياد ميلادها بالميلادي والهجري.">
+<meta property="og:image" content="https://al-mr.github.io/birthdays/icon-512.png">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<title>Kul Aam — Family ages and birthdays</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kul Aam">
+<script src="./startup.js"></script>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preload" href="./fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./bootstrap.js"></script>
+</head>
+<!-- Text: data-i18n and data-i18n-label name the English text; arabic.js holds
+     the Arabic. Icons: data-icon names a drawing in icons.js. -->
+<body>
+<button id="skip-content" class="skip-link" data-i18n="Skip to content">Skip to content</button>
+
+<header class="site-header">
+ <a class="brand" href="./" aria-label="Kul Aam home" data-i18n-label="Kul Aam home">
+  <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><rect width="512" height="512" rx="112" fill="#403650"/><path fill="#f4eefa" d="M406.7 284.4A160 160 0 1 1 227.6 105.3A128 128 0 1 0 406.7 284.4Z"/><circle cx="330" cy="182" r="88" fill="#f2c27a"/></svg></span>
+  <span class="brand-name" data-i18n="Kul Aam">Kul Aam</span>
+ </a>
+ <!-- At the bottom of the screen on phones. A fixed element must not be inside a
+      query container: before 2025 browsers placed it at the end of that box. -->
+ <div class="view-tabs" role="tablist" aria-label="Pages" data-i18n-label="Pages">
+  <button id="people-tab" role="tab" aria-selected="true" aria-controls="people-panel" data-view="people" data-icon="people"><span data-i18n="Family">Family</span></button>
+  <button id="birthdays-tab" role="tab" aria-selected="false" aria-controls="birthday-panel" tabindex="-1" data-view="birthdays" data-icon="cake"><span data-i18n="Birthdays">Birthdays</span></button>
+  <button id="tools-tab" role="tab" aria-selected="false" aria-controls="tools-panel" tabindex="-1" data-view="tools" data-icon="more"><span data-i18n="More">More</span></button>
+ </div>
+ <div class="header-actions">
+  <button id="language-button" class="button on-night" lang="ar" hidden>العربية</button>
+  <button id="share-button" class="button on-night" data-icon="share" hidden><span data-i18n="Share">Share</span></button>
+  <button id="add-button" class="button light" data-icon="plus" aria-label="Add person" data-i18n-label="Add person"><span data-i18n="Add">Add</span></button>
+  <button id="print-open" class="button on-night" data-icon="printer" hidden><span data-i18n="Print">Print</span></button>
+  <button id="ics-open" class="button light" data-icon="bell" hidden><span data-i18n="Remind me">Remind me</span></button>
+ </div>
+</header>
+
+<main id="main-content" tabindex="-1">
+ <section class="hero">
+  <h1 id="page-title" tabindex="-1" data-i18n="Our family">Our family</h1>
+  <div id="birthday-choice" class="segmented" role="group" aria-label="Which birthdays" data-i18n-label="Which birthdays" hidden><button type="button" data-birthdays="both" data-icon="sun moon"><span data-i18n="Both">Both</span></button><button type="button" data-birthdays="g" data-icon="sun"><span data-i18n="Gregorian">Gregorian</span></button><button type="button" data-birthdays="h" data-icon="moon"><span data-i18n="Hijri">Hijri</span></button></div>
+  <p id="both-line" data-i18n="Everyone has a Gregorian and a Hijri birthday." hidden>Everyone has a Gregorian and a Hijri birthday.</p>
+  <p id="welcome-line" data-i18n="See ages and upcoming birthdays in the Gregorian and Hijri calendars. Free, no account, and it stays on your device." hidden>See ages and upcoming birthdays in the Gregorian and Hijri calendars. Free, no account, and it stays on your device.</p>
+  <button id="today" type="button" class="today"></button>
+  <div id="next-birthday" class="next-birthday" hidden></div>
+ </section>
+
+ <div class="page">
+  <div id="update-notice" class="notice" hidden></div>
+  <div id="notice" class="notice" hidden></div>
+
+  <section id="people-panel" role="tabpanel" aria-labelledby="people-tab">
+   <label id="family-search-control" class="search-field" data-icon="search" hidden><span class="sr-only" data-i18n="Search family">Search family</span><input type="search" id="family-search" placeholder="Search" autocomplete="off" dir="auto"></label>
+   <p id="search-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+   <div id="people"></div>
+   <div id="backup-reminder" class="notice" hidden></div>
+  </section>
+
+  <section id="birthday-panel" role="tabpanel" aria-labelledby="birthdays-tab" hidden>
+   <div id="reminder-due" class="notice" hidden></div>
+   <div id="birthday-list"></div>
+  </section>
+
+  <section id="tools-panel" role="tabpanel" aria-labelledby="tools-tab" hidden>
+   <div id="data-menu">
+    <h2 class="menu-title" data-i18n="Your family">Your family</h2>
+    <div class="menu">
+     <button id="import-button" type="button" class="menu-row" data-icon="folder"><span class="menu-text"><span data-i18n="Open a family link or copy">Open a family link or copy</span><small data-i18n="You see who is in it before anything is saved.">You see who is in it before anything is saved.</small></span></button>
+     <button id="backup-button" type="button" class="menu-row" data-icon="backup"><span class="menu-text"><span data-i18n="Save a copy">Save a copy</span><small data-i18n="A file with everyone in it, for a new phone or if something goes wrong.">A file with everyone in it, for a new phone or if something goes wrong.</small></span></button>
+    </div>
+   </div>
+   <h2 class="menu-title" data-i18n="Settings">Settings</h2>
+   <div class="menu">
+    <div class="menu-row" role="group" aria-labelledby="language-label" data-icon="languages"><span id="language-label" class="menu-text" data-i18n="Language">Language</span><div class="segmented"><button type="button" data-language="ar" lang="ar">العربية</button><button type="button" data-language="en" lang="en">English</button></div></div>
+    <div id="digits-preference" class="menu-row" role="group" aria-labelledby="digits-label" data-icon="digits" hidden><span id="digits-label" class="menu-text" data-i18n="Numbers">Numbers</span><div class="segmented"><button type="button" data-digits="arab">١٢٣</button><button type="button" data-digits="latn">123</button></div></div>
+   </div>
+   <h2 class="menu-title" data-i18n="The app">The app</h2>
+   <div class="menu">
+    <button id="install-button" type="button" class="menu-row" data-icon="install"><span class="menu-text"><span data-i18n="Install app">Install app</span><small data-i18n="With its own icon, like your other apps.">With its own icon, like your other apps.</small></span></button>
+    <button id="about-button" type="button" class="menu-row" data-icon="help"><span class="menu-text" data-i18n="Help">Help</span></button>
+   </div>
+   <p class="app-facts"><span id="data-status"></span> <span id="app-facts"></span></p>
+  </section>
+ </div>
+</main>
+
+<dialog id="modal" aria-labelledby="modal-title">
+ <div class="dialog-head"><h2 id="modal-title" tabindex="-1"></h2><button id="close-modal" class="icon-button" data-icon="close" aria-label="Close dialog" data-i18n-label="Close dialog"><span data-i18n="Close">Close</span></button></div>
+ <div id="modal-body"></div>
+ <p class="said sr-only" aria-live="polite"></p>
+</dialog>
+<p class="said sr-only" aria-live="polite"></p>
+<div id="toast" class="toast" hidden><span id="toast-text"></span><span id="toast-actions"><button id="toast-action" type="button" hidden></button><button id="toast-dismiss" type="button" data-i18n="Dismiss">Dismiss</button></span></div>
+<noscript>
+ <p class="notice">Kul Aam needs JavaScript to calculate ages and read family links. Your data stays on your device.</p>
+ <p class="notice" lang="ar" dir="rtl">يحتاج تطبيق «كل&nbsp;عام» إلى تفعيل جافاسكريبت لحساب الأعمار وقراءة روابط العائلة. تبقى بياناتك على جهازك.</p>
+</noscript>
+</body>
+</html>
