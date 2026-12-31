@@ -35,7 +35,7 @@ test('a link for chosen people and a copy of everybody both open in a fresh brow
  const link=await copiedText(page);expect((await copiedPeople(page)).map(p=>p.name)).toEqual(['Selected Test']);
  await page.locator('#close-modal').click();await page.locator('#tools-tab').click();
  const pending=page.waitForEvent('download');await page.locator('#backup-button').click();const file=await pending;
- expect(file.suggestedFilename()).toMatch(/^kul-aam-family-\d{4}-\d\d-\d\d\.json$/);
+ expect(file.suggestedFilename()).toMatch(/^aam-family-\d{4}-\d\d-\d\d\.json$/);
  const backup=JSON.parse(await readFile(await file.path(),'utf8'));expect(backup.format).toBe('kin-family');expect(backup.data).toBe(await saved(page));
  // Both in clean contexts, so that nothing can come from the data of this browser.
  const other=()=>browser.newContext({locale:'en-US'});
@@ -50,7 +50,7 @@ test('a link for chosen people and a copy of everybody both open in a fresh brow
 
 test('reminders are a calendar file for the chosen people, with the chosen time',async({page})=>{
  await keep(page,[person(1,'Release Test',born(1991,4,18)),person(2,'Leap Test',born(2000,2,29)),person(3,'Hijri Test',born(1400,9,1,'h'),'h')]);
- const file=async()=>{const pending=page.waitForEvent('download');await page.locator('#download-calendar').click();const file=await pending;expect(file.suggestedFilename()).toBe('kul-aam-birthdays.ics');return readFile(await file.path(),'utf8')};
+ const file=async()=>{const pending=page.waitForEvent('download');await page.locator('#download-calendar').click();const file=await pending;expect(file.suggestedFilename()).toBe('aam-birthdays.ics');return readFile(await file.path(),'utf8')};
  await page.locator('#birthdays-tab').click();await page.locator('#ics-open').click();
  await expect(page.locator('#modal-title')).toHaveText('Birthday reminders');await expect(page.locator('#calendar-reminder')).toHaveValue('day');
  await expect(page.locator('.selection-count')).toHaveText('Everyone (3)');await expect(page.locator('#modal .steps li').first()).toBeVisible();

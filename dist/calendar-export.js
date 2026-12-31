@@ -94,9 +94,9 @@ export function createCalendarExport({state,modal,toast,settings,which,changed})
    const reminder=$('#calendar-reminder').value,shared=namesakes(state.people);
    const content=createCalendar([...file.yearly,...file.dated],{reminder,
     summary:e=>e.calendar==='h'?t('{name}’s birthday ({calendar})',{name:called(e.person,shared),calendar:calendarName('h')}):t('{name}’s birthday',{name:called(e.person,shared)}),
-    description:(e,{recurring})=>[...(recurring?[]:[date(e.day,'h'),turning(e.turns,e.calendar)]),t('Birth date: {date}',{date:date(e.person.day,'g')+sep()+date(e.person.day,'h')}),t('Added from Kul Aam.')].join('\n')});
+    description:(e,{recurring})=>[...(recurring?[]:[date(e.day,'h'),turning(e.turns,e.calendar)]),t('Birth date: {date}',{date:date(e.person.day,'g')+sep()+date(e.person.day,'h')}),t('Added from Aam.')].join('\n')});
    device.set('calendarReminder',reminder);if(own())settle(new Set(selected.map(p=>p.id)),birthdayKinds(kinds.value));
-   download(new Blob([content],{type:'text/calendar;charset=utf-8'}),'kul-aam-birthdays.ics');
+   download(new Blob([content],{type:'text/calendar;charset=utf-8'}),'aam-birthdays.ics');
    toast('The file is downloading. Open it to finish.');
   };
  }

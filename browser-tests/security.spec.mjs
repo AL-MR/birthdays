@@ -24,7 +24,7 @@ test('embedded Pages fallback never loads app code or reads device storage',asyn
  await page.goto(parent,{waitUntil:'domcontentloaded'});
  const ordinary=page.frameLocator('iframe').nth(0),sandboxed=page.frameLocator('iframe').nth(1);
  await expect(ordinary.locator('#embedded-notice')).toBeVisible();await expect(ordinary.locator('#add-button')).toHaveCount(0);
- await expect(ordinary.getByRole('link',{name:'Open Kul Aam'})).toHaveAttribute('rel','noopener noreferrer');
+ await expect(ordinary.getByRole('link',{name:'Open Aam'})).toHaveAttribute('rel','noopener noreferrer');
  // Chromium blocks ALL 'self' scripts/styles in an opaque-origin sandbox;
  // Firefox can run the safe notice. Both paths must expose no family data.
  expect((await sandboxed.locator('#today').allTextContents()).join('')).toBe('');await expect(sandboxed.locator('.person-row')).toHaveCount(0);

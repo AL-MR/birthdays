@@ -358,7 +358,7 @@ test('Arabic digits in a form are only another way to write the same date',async
 });
 
 test('month names are not cut off in the date fields',async({page})=>{
- await keep(page,[person(1,'Amina',born(1990,4,18))]);
+ test.slow();await keep(page,[person(1,'Amina',born(1990,4,18))]);
  const cut=()=>page.locator('#birth-month').evaluate(el=>{const s=getComputedStyle(el),pen=document.createElement('canvas').getContext('2d');pen.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;const room=el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);return [...el.options].filter(o=>o.value&&pen.measureText(o.text).width>room).map(o=>o.text)});
  for(const [language,widths,text] of [['en',[320,360,390,1280],'100%'],['ar',[320,360,390,1280],'100%'],['en',[360,390],'130%'],['ar',[360,390],'130%'],['en',[320,412],'200%'],['ar',[320,412],'200%']])for(const width of widths){
   await page.setViewportSize({width,height:800});await setLanguage(page,language);await page.evaluate(()=>document.fonts.ready);await largeText(page,text==='100%'?'':text);await page.locator('#add-button').click();

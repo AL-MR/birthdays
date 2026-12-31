@@ -1,8 +1,8 @@
 import {calendars,cleanName} from './core.js';
 import {yearBounds,eventsBetween} from './domain.js';
 import {t,number,yearNumber,quantity,turningShort,cardWords,date,months,monthsFrom,weekday,yearName,sep} from './i18n.js';
-import {moonPath} from './moon.js';
-import QRCode from './vendor/qr.js';
+import {moonPath,crescent} from './moon.js';
+import {codeFor,drawCode,INKS} from './code.js';
 
 // Printed pages and cards are described as plain data first, in points, and
 // then drawn on a canvas. The preview, the PDF and the image all draw the same
@@ -27,15 +27,15 @@ export function createMeasure(){
 }
 const letters=word=>typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(word)].map(s=>s.segment):Array.from(word);
 // Break between words, but not at a no-break space. Only a word longer than a
-// whole line is cut.
+// whole line is cut, and not one that fills its line and seems longer by a rounding.
 function wrap(text,width,size,measure,bold=false){
  const lines=[];let line='';
  for(const word of text.split(/[^\S\u00a0]+/u).filter(Boolean)){
   const longer=line?line+' '+word:word;
-  if(measure(longer,size,bold)<=width){line=longer;continue}
+  if(measure(longer,size,bold)<=width+.01){line=longer;continue}
   if(line){lines.push(line.replace(/\u00a0·$/,''));line=''}
   for(const letter of letters(word)){
-   if(line&&measure(line+letter,size,bold)>width){lines.push(line);line=''}
+   if(line&&measure(line+letter,size,bold)>width+.01){lines.push(line);line=''}
    line+=letter;
   }
  }
@@ -65,16 +65,11 @@ const dice=seed=>()=>(seed=seed*16807%2147483647)/2147483647;
 // How much of the moon is lit on a day of the Hijri month, from 0 to 1.
 const light=day=>(1-Math.cos(2*Math.PI*(day-1)/29.53))/2;
 
-function squaresOf(link){
- const qr=new QRCode(-1,1);qr.addData(link);
- // No code holds more than 2,953 letters. The calendar is then printed without it.
- try{qr.make()}catch{return null}
- const n=qr.getModuleCount();return Array.from({length:n},(_,row)=>Array.from({length:n},(_,column)=>qr.isDark(row,column)?1:0).join(''));
-}
-// Every square of a code covers whole dots of a printer with 300 dots to the inch, five or
-// more. "size" is the code itself, "edge" the four empty squares that belong around it.
+// The white card with the code, not wider than "wide". Every square covers whole dots of a
+// printer with 300 dots to the inch, and four empty ones belong around them. With fewer than
+// six dots, half a millimetre, a phone would have to come very close.
 const DOT=72/300;
-function codeOf(rows,wanted){const step=DOT*Math.max(5,Math.round(wanted/DOT/rows.length));return {rows,size:rows.length*step,edge:4*step}}
+function cardFor(link,wide){const code=link&&codeFor(link,wide/DOT,6);return code?{code,size:(code.rows.length+8)*code.dots*DOT}:null}
 
 // "calendar" is the calendar of the pages, "birthdays" are those that they show.
 export function createCalendarDocument(records,options,measure=estimate){
@@ -91,7 +86,7 @@ export function createCalendarDocument(records,options,measure=estimate){
  // page is an English one in a mirror. Only the moon keeps its light where it is.
  const put=(page,type,op)=>page.ops.push({type,...op,x:rtl?width-op.x-(op.width??0):op.x});
  const print=(page,text,op)=>put(page,'text',{text,...op});
- const putCode=(page,{rows,size,edge},x,y)=>put(page,'code',{x:x-edge,y:y-edge,width:size+2*edge,height:size+2*edge,rows});
+ const putCode=(page,{code,size},x,y)=>put(page,'code',{x,y,width:size,height:size,code});
 
  // What is on a page can also be read as text, with everything there is to say.
  const extras=e=>[e.calendar!==c&&solid(date(e.day,e.calendar,true,locale)),showAges&&solid(turningShort(e.turns,e.calendar,locale))];
@@ -99,7 +94,7 @@ export function createCalendarDocument(records,options,measure=estimate){
  function tell(page,list){page.events.push(...list);page.text.push(...list.map(e=>dated(e).replaceAll('\u00a0',' ')))}
  function makePage(title,...text){const page={width,height,title,locale,ops:[],events:[],text};pages.push(page);return page}
 
- const calendarTitle=tr('Our family birthdays')+' — '+yearName(year,c,locale),invitation=tr('Scan to open our family'),code=link&&squaresOf(link);
+ const calendarTitle=tr('Our family birthdays')+' — '+yearName(year,c,locale),invitation=tr('Scan to open our family');
  const byDay=new Map();for(const e of events)byDay.set(e.day,[...(byDay.get(e.day)??[]),e]);
  const kindOf=day=>[...new Set((byDay.get(day)??[]).map(e=>e.calendar))].sort().join('');
  // Weeks start on Saturday in Arabic and on Monday in English.
@@ -133,9 +128,10 @@ export function createCalendarDocument(records,options,measure=estimate){
  }
  // The window into the night with which a sheet begins. Below the year there is a star for
  // everybody in the family, and the sun comes up behind their house.
- function nightWindow(page,{wide=side,high=bottom-top,span}={}){
-  const middle=margin+wide/2,line=(text,y,size,look)=>print(page,text,{x:margin,y,width:wide,size,align:'center',...look});
-  put(page,'night',{x:margin,y:top,width:wide,height:high,arch:true,quiet:[[0,wide/2+8,wide,span?150:128]]});
+ function nightWindow(page,{wide=side,span,card}={}){
+  // A code lies in the ground below the house, on a white card with its invitation under it.
+  const high=bottom-top,ground=card?card.size+27:0,middle=margin+wide/2,line=(text,y,size,look)=>print(page,text,{x:margin,y,width:wide,size,align:'center',...look});
+  put(page,'night',{x:margin,y:top,width:wide,height:high,arch:true,ground,quiet:[[0,wide/2+8,wide,span?150:128]]});
   moonArch(page,middle,top+wide/2+3,wide/2-19,7.4,{night:true});
   const digits=yearNumber(year,locale),era=yearName(year,c,locale).slice(digits.length).trim(),size=era?37:43;
   const long=measure(digits,size,true),start=middle-(long+(era?5+measure(era,15,true):0))/2;let y=top+wide/2+54;
@@ -145,7 +141,10 @@ export function createCalendarDocument(records,options,measure=estimate){
   y+=17;line((from===to?'':yearNumber(from,locale)+' – ')+yearName(to,other,locale),y,10.5,{tone:'haze'});
   y+=7;for(const words of wrap(tr('Our family birthdays'),wide-20,18.5,measure,true)){y+=22.5;line(words,y,18.5,{bold:true,tone:'cream'})}
   if(span){y+=20;line(span,y,fit(span,wide-20,12,500),{bold:500,tone:'gold'})}
-  stars(page,people.length,{x:margin+13,y:y+14,width:wide-26,height:top+high-78-y-14});
+  stars(page,people.length,{x:margin+13,y:y+14,width:wide-26,height:top+high-ground-78-y-14});
+  if(!card)return;
+  putCode(page,card,middle-card.size/2,top+high-ground);page.text.push(invitation);
+  line(invitation,top+high-13,fit(invitation,wide-20,10.5,500),{bold:500,tone:'cream'});
  }
 
  // One birthday: the name, the age behind it, and what stands below. With "below" the age is
@@ -169,7 +168,7 @@ export function createCalendarDocument(records,options,measure=estimate){
   if(dated&&used+letter*.7+measure(dated,small)<=room)more(dated,x,small,{width:room,align:'end',tone:other});
   else if(dated){y+=small*1.45;more(dated,x,small,{tone:other})}
   if(below)for(const text of wrap(below,room,small,measure)){y+=small*1.45;more(text,x,small)}
-  return {rows,end:y,broken};
+  return {rows,end:y,broken,cut:longest*letter>room+.01};
  }
 
  /* The whole year: small months, where only the days with a birthday have a sign. */
@@ -180,7 +179,7 @@ export function createCalendarDocument(records,options,measure=estimate){
  // look equally large: a long one goes on in a second line, and does not get much smaller.
  function inList(e,{wide,size,more,least=8}){
   const x=size*(signs?2.8:1.7),own=more&&e.calendar!==c&&solid(date(e.day,e.calendar,true,locale)),aged=more!=='all',below=aged?'':join([own,showAges&&solid(turningShort(e.turns,'g',locale))]);
-  const {rows,end,broken}=entry(e,{x,room:wide-x,size,bold:500,least,below,dated:aged&&own,aged,squeeze:.94});return {rows,broken,height:end+size*(aged?.42:.72)};
+  const {rows,end,broken,cut}=entry(e,{x,room:wide-x,size,bold:500,least,below,dated:aged&&own,aged,squeeze:.94});return {rows,broken,cut,height:end+size*(aged?.42:.72)};
  }
  // Draws as many of a list as there is room for, and returns the others.
  function drawList(page,list,{x,y,width:wide,height:high},style,note=true){
@@ -249,7 +248,7 @@ export function createCalendarDocument(records,options,measure=estimate){
     const all=names.flat(),broken=more==='all'?0:all.filter(e=>e.broken).length/Math.max(1,all.length),mark=good-10*Math.max(0,broken-.12);
     if(best&&best.good>=mark)continue;
     const heights=needs.map(stack=>share(stack,room));
-    best={good:mark,above,style,across,down,start,tall,months:list.map((m,i)=>{
+    best={good:mark,names:all,above,style,across,down,start,tall,months:list.map((m,i)=>{
      const [column,row]=places[i],stack=heights[downwards?column:0];
      return {m,weeks:weeks[i],box:{x:box.x+column*(wide+gapX),y:box.y+total(stack.slice(0,row))+row*gapY,width:wide,height:stack[row]}};
     })};
@@ -257,53 +256,66 @@ export function createCalendarDocument(records,options,measure=estimate){
    if(best)return best;
   }
  }
- function wholeYear(){
-  // The window is as wide as the code below it. A very large code has a page of its own.
-  const wanted=code&&codeOf(code,side+1),below=wanted&&wanted.size<=142&&wanted,wide=below?below.size:side,later=[];
-  const box={x:margin+wide+gutter,y:top,width:inner-wide-gutter,height:bottom-top};let sheets;
+ // The sheets of a year beside a window of this width, or nothing if they are more than "most".
+ function sheetsBeside(wide,most=12){
+  const box={x:margin+wide+gutter,y:top,width:inner-wide-gutter,height:bottom-top};
   for(const shape of shapes){
-   const n=shape.columns*shape.rows,final=shape===shapes.at(-1);sheets=[];
+   const n=shape.columns*shape.rows,final=shape===shapes.at(-1),sheets=[];if(12/n>most)return;
    for(let i=0;i<12;i+=n){
     const list=twelve.slice(i,i+n),plan=arrange(list,shape,box)??(final&&arrange(list,shape,box,true));
     if(plan)sheets.push(plan);else break;
    }
-   if(sheets.length===12/n)break;
+   if(sheets.length===12/n)return sheets;
+  }
+ }
+ function wholeYear(){
+  // The window is as wide as its card needs it. That is the largest card that costs the months
+  // nothing: no second sheet, no lost dates or words beside the names, and no name that is cut
+  // or has clearly smaller letters. If every card costs a sheet, those dates and words or a whole
+  // name, or if the code is very large, it has a page of its own.
+  const bare=sheetsBeside(side),away=events.some(e=>e.calendar!==c),later=[];
+  const says=([{style:{more}}])=>(more&&away?1:0)+(more==='all'&&showAges?1:0);
+  // The names of all sheets are in the order of the months, so each one meets itself.
+  const names=sheets=>sheets.flatMap(sheet=>sheet.names),before=names(bare);
+  const loss=sheets=>Math.max(2*(says(bare)-says(sheets)),...sheets.map((sheet,i)=>sheet.good<bare[i].good-1.5?1:0),
+   ...names(sheets).map((name,i)=>name.cut&&!before[i].cut?2:name.rows[0].size<before[i].rows[0].size-1.5?1:0));
+  let sheets=bare,wide=side,card=null,least=2;
+  for(let next=cardFor(link,150);next&&least;next=cardFor(link,next.size-9)){
+   const room=Math.max(side,next.size+17),tried=room>side?sheetsBeside(room,bare.length):bare,lost=tried?loss(tried):2;if(lost<least){least=lost;sheets=tried;card=next;wide=room}
   }
   sheets.forEach((plan,i)=>{
    const list=plan.months.map(({m})=>m),span=sheets.length>1?list[0].name+' – '+list.at(-1).name:'';
    const page=makePage(calendarTitle+(span?' — '+span:''),count(total(list.map(m=>m.list.length))));
-   if(below&&!i){
-    const y=bottom-10-below.edge-below.size;nightWindow(page,{wide,high:y-Math.max(10,below.edge)-top,span});putCode(page,below,margin,y);
-    print(page,invitation,{x:margin-8,y:bottom-1,width:wide+16,size:fit(invitation,wide+12,10.5,500),bold:500,align:'center',tone:'title'});page.text.push(invitation);
-   }else nightWindow(page,{wide,span});
+   nightWindow(page,{wide,span,card:!i&&card});
    for(const place of plan.months){const rest=drawMonth(page,place,plan);if(rest.length)later.push([rest,place.m.name+' '+yearName(year,c,locale)])}
   });
   for(const [list,title] of later)continued(list,title);
-  if(code&&!below)codePage();
+  if(!card)codePage();
  }
 
  /* One month on a sheet, to be read from a few steps away. */
 
- // Beside the band above a month there is room for a small code.
- const small=code&&codeOf(code,82),beside=small&&small.size<=94&&small;
- const bandHigh=Math.max(76,beside?beside.size:0),bandWide=inner-(beside?beside.size+Math.max(9,beside.edge):0);
+ // In the band above a month there is room for a small code.
+ const beside=layout==='monthly'?cardFor(link,118):null;
+ const bandHigh=beside?beside.size+16:76,bandWide=inner,codeWide=beside?beside.size+92:0,grown=Math.min(1.25,bandHigh/76);
  // The night above a month: its moons from the first day to the last, and a star for every birthday.
  function band(page,m,below){
-  const text=margin+20,base=top+bandHigh/2+(rtl?1:4),when=yearName(year,c,locale),size=fit(m.name+' '+when,335,33,true),long=measure(m.name,size,true)+size*.28;
-  const sun=bandWide-(beside?148:60),from=text+Math.max(long+measure(when,size),measure(below,12.5))+34,to=margin+sun-78;
-  put(page,'night',{x:margin,y:top,width:bandWide,height:bandHigh,sun,quiet:[[0,0,from-margin,bandHigh],[bandWide-92,0,92,beside?bandHigh:0]]});
+  const text=margin+20,base=top+bandHigh/2+(rtl?1:4),when=yearName(year,c,locale),size=fit(m.name+' '+when,335,33*Math.sqrt(grown),true),long=measure(m.name,size,true)+size*.28;
+  const sun=bandWide-codeWide-60,from=text+Math.max(long+measure(when,size),measure(below,12.5*Math.sqrt(grown)))+34,to=margin+sun-78,arc=beside?margin+bandWide-codeWide-26:to;
+  put(page,'night',{x:margin,y:top,width:bandWide,height:bandHigh,sun,quiet:[[0,0,from-margin,bandHigh],[bandWide-codeWide,0,codeWide,bandHigh]]});
   print(page,m.name,{x:text,y:base,width:long,size,bold:true,tone:'cream'});
   print(page,when,{x:text+long,y:base,width:200,size,tone:'gold'});
-  print(page,below,{x:text,y:base+(rtl?23:20),width:335,size:12.5,tone:'haze'});
-  const n=Math.max(4,Math.min(11,Math.round((to-from)/27)));
+  print(page,below,{x:text,y:base+(rtl?23:20)*Math.sqrt(grown),width:335,size:12.5*Math.sqrt(grown),tone:'haze'});
+  // Beside a code the band is higher, and the moons pass above the house and the sun.
+  const n=Math.max(4,Math.min(11,Math.round((arc-from)/27)));
   for(let i=0;i<n;i++){
    const at=i/(n-1),day=hijriDay(m.first+Math.round(at*(m.days-1)));
-   put(page,'phase',{x:from+at*(to-from),y:top+39-17*Math.sin(Math.PI*at),r:3.2+4.2*light(day),day,night:true});
+   put(page,'phase',{x:from+at*(arc-from),y:top+(39-17*Math.sin(Math.PI*at))*grown,r:(3.2+4.2*light(day))*grown,day,night:true});
   }
-  if(m.list.length)stars(page,m.list.length,{x:from,y:top+49,width:to-from-6,height:bandHigh-65});
+  if(m.list.length)stars(page,m.list.length,{x:from,y:top+49*grown,width:to-from-6,height:bandHigh-49*grown-16});
   if(!beside)return;
-  putCode(page,beside,width-margin-beside.size,top+(bandHigh-beside.size)/2);page.text.push(invitation);
-  wrap(invitation,72,10.5,measure,500).forEach((line,i,{length})=>print(page,line,{x:margin+bandWide-88,y:top+bandHigh/2+4+(i-(length-1)/2)*15,width:76,size:10.5,bold:500,align:'end',tone:'cream'}));
+  putCode(page,beside,margin+bandWide-8-beside.size,top+8);page.text.push(invitation);
+  wrap(invitation,72,10.5,measure,500).forEach((line,i,{length})=>print(page,line,{x:margin+bandWide-codeWide,y:top+bandHigh/2+4+(i-(length-1)/2)*15,width:76,size:10.5,bold:500,align:'end',tone:'cream'}));
  }
  // The birthdays of a day, all in letters of one size. Where a day has both kinds, every name
  // has its sign.
@@ -319,7 +331,7 @@ export function createCalendarDocument(records,options,measure=estimate){
  function oneMonth(m){
   const title=m.name+' '+yearName(year,c,locale),below=alongside(m),page=makePage(title,below,m.list.length?count(m.list.length):tr('No birthdays this month'));band(page,m,below);
   const gap=3.5,across=(inner+gap)/7,wide=across-gap,pad=8,room=wide-2*pad+3,head=33;
-  const first=top+bandHigh+Math.max(24,beside?beside.edge+18:0),deep=bottom-first-(m.weeks-1)*gap,even=deep/m.weeks;
+  const first=top+bandHigh+24,deep=bottom-first-(m.weeks-1)*gap,even=deep/m.weeks;
   const days=Array.from({length:m.days},(_,i)=>{const day=m.first+i,slot=m.offset+i;return {i,day,list:byDay.get(day)??[],kind:kindOf(day),column:slot%7,week:Math.floor(slot/7)}});
   // Five points stay free below the last line of a day.
   const under=style=>5-between(style),needOf=(d,style)=>head+under(style)+total(inDay(d,style,room).map(e=>e.height));
@@ -382,27 +394,28 @@ export function createCalendarDocument(records,options,measure=estimate){
  }
  // A large code has a page of its own at the end: the same window, but open and bright.
  function codePage(){
-  const wide=350,big=codeOf(code,205),page=makePage(invitation),x=margin+side+gutter+(inner-side-gutter-wide)/2,middle=x+wide/2;let y=top+112;
+  const wide=350,big=cardFor(link,270);if(!big)return;
+  const page=makePage(invitation),x=margin+side+gutter+(inner-side-gutter-wide)/2,middle=x+wide/2;let y=top+110;
   const block=(text,room,size,step,look)=>{for(const line of wrap(text,room,size,measure,look.bold)){print(page,line,{x,y,width:wide,size,align:'center',...look});y+=step}};
   nightWindow(page);put(page,'frame',{x,y:top,width:wide,height:bottom-top});moonArch(page,middle,top+wide/2+4,wide/2-27,11);
-  block(invitation,205,27,34,{bold:true,tone:'title'});y-=10;
-  putCode(page,big,middle-big.size/2,y);y+=big.size+36;
-  for(const text of [tr('Point your phone’s camera at the code.'),tr('You will see everyone’s age and the next birthday, in both calendars.')]){block(text,290,13,19,{tone:'muted'});page.text.push(text)}
-  for(const [i,kind] of ['g','h'].entries())put(page,'sign',{x:middle+(i?17:-17),y:y+17,r:9,kind});
+  block(invitation,205,27,34,{bold:true,tone:'title'});
+  // The code stands in the middle between the words above and below it.
+  const words=[tr('Point your phone’s camera at the code.'),tr('You will see everyone’s age and the next birthday, in both calendars.')],lines=words.flatMap(text=>wrap(text,290,13,measure)),low=bottom-24-lines.length*19;
+  putCode(page,big,middle-big.size/2,(y-24+low-big.size)/2);y=low+13;for(const text of words){block(text,290,13,19,{tone:'muted'});page.text.push(text)}
  }
 
- if(layout==='annual')wholeYear();else{twelve.forEach(oneMonth);if(code&&!beside)codePage()}
+ if(layout==='annual')wholeYear();else{twelve.forEach(oneMonth);if(!beside)codePage()}
  // The name of the app and, where both kinds of birthdays are shown, what their signs mean.
  pages.forEach((page,i)=>{
   const y=height-20;let x=width-margin;
-  print(page,join([tr('Made with Kul Aam'),pages.length>1&&tr('Page {page} of {total}',{page:num(i+1),total:num(pages.length)})]),{x:margin,y,width:200,size:8,tone:'muted'});
+  print(page,join([tr('Made with Aam'),pages.length>1&&tr('Page {page} of {total}',{page:num(i+1),total:num(pages.length)})]),{x:margin,y,width:200,size:8,tone:'muted'});
   if(!page.events.length)return;
   if(signs)for(const [kind,key] of [['h','Hijri birthday'],['g','Gregorian birthday']]){
    const text=tr(key+(showAges?' and age':'')),wide=measure(text,9);
    x-=wide;print(page,text,{x,y,width:wide+1,size:9});x-=11;put(page,'sign',{x,y:y-3.1,r:4,kind});x-=20;
   }else if(birthdays==='h'&&showAges)print(page,tr('Ages in Hijri years'),{x:x-200,y,width:200,size:9,align:'end',tone:'muted'});
  });
- return {locale,title:calendarTitle,events,pages,name:'kul-aam-birthdays-'+year+(c==='h'?'-hijri':'')};
+ return {locale,title:calendarTitle,events,pages,name:'aam-birthdays-'+year+(c==='h'?'-hijri':'')};
 }
 
 // A picture to send for a birthday: a night with the moon of the day the person was
@@ -424,7 +437,7 @@ export function createCardDocument(event,{locale='en',showAges=false}={},measure
  y-=block.size*1.45;
  if(age){y+=44;centred(age,y,26)}
  centred(day,y+46,22,{tone:'muted'});
- return {locale,title:name,events:[event],pages:[page],name:'kul-aam-birthday-'+new Date(event.day*86400000).toISOString().slice(0,10)};
+ return {locale,title:name,events:[event],pages:[page],name:'aam-birthday-'+new Date(event.day*86400000).toISOString().slice(0,10)};
 }
 
 // Uses the app's own typeface, which is already on the device. If it cannot be
@@ -455,11 +468,6 @@ function rays(ctx,r,n,from,to,colour,line){
  ctx.beginPath();for(let i=0;i<n;i++){const a=i/n*Math.PI*2,x=Math.cos(a)*r,y=Math.sin(a)*r;ctx.moveTo(x*from,y*from);ctx.lineTo(x*to,y*to)}
  ctx.strokeStyle=colour;ctx.lineWidth=line;ctx.lineCap='round';ctx.stroke();
 }
-// What a circle r leaves of a moon R, if it lies d to the upper right.
-function crescent(R,r,d){
- const a=(R*R-r*r+d*d)/(2*d),h=Math.sqrt(R*R-a*a),s=Math.SQRT1_2,tip=k=>(a*s+k*h*s)+' '+(k*h*s-a*s);
- return new Path2D(`M${tip(1)}A${R} ${R} 0 1 1 ${tip(-1)}A${r} ${r} 0 ${a>d?1:0} 0 ${tip(1)}Z`);
-}
 // A sun for a Gregorian birthday, a crescent for a Hijri one, and the sun in the crescent,
 // as in the app's icon, for both. "around" leaves room in them for the number of the day.
 function drawSign(ctx,{r,kind,around}){
@@ -484,18 +492,18 @@ function drawStar(ctx,{r,tilt,colour='#f2c27a'}){
 }
 // The night above and, below it, the sun that comes up behind the house of the family. In
 // the "quiet" places there are words, and no small star that could be taken for a dot of them.
-function drawWindow(ctx,{width:w,height:h,arch,sun=w*.7,quiet},mirrored){
- const round=arch?w/2:14,sky=arch?ctx.createLinearGradient(0,0,0,h):ctx.createRadialGradient(sun,h,0,sun,h,h*3.4),random=dice(5);
+function drawWindow(ctx,{width:w,height:deep,arch,sun=w*.7,ground=0,quiet},mirrored){
+ const h=deep-ground,round=arch?w/2:14,sky=arch?ctx.createLinearGradient(0,0,0,h):ctx.createRadialGradient(sun,h,0,sun,h,h*3.4),random=dice(5);
  for(const [at,colour] of [[0,'#2a1f3e'],[.55,'#443561'],[.78,'#7a5b86'],[.92,'#c98f86'],[1,'#efbd8a']])sky.addColorStop(arch?at:1-at,colour);
  if(mirrored){ctx.translate(w,0);ctx.scale(-1,1)}
- ctx.save();ctx.clip(outline(w,h,round,12));ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+ ctx.save();ctx.clip(outline(w,deep,round,12));ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
  for(let i=0;i<w*h/1100;i++){
   const x=random()*w,y=random()*h*.8,r=.35+random()*.5,seen=.3+random()*.5;
   if(quiet.some(([left,up,wide,high])=>x>left&&x<left+wide&&y>up&&y<up+high))continue;
   ctx.globalAlpha=seen;disc(ctx,r,'#f7f0ff',x,y);
  }
  ctx.globalAlpha=1;
- const r=arch?15:14,land=(colour,d)=>{ctx.fillStyle=colour;ctx.fill(new Path2D(d+`V${h}H0Z`))};
+ const r=arch?15:14,land=(colour,d)=>{ctx.fillStyle=colour;ctx.fill(new Path2D(d+`V${deep}H0Z`))};
  ctx.save();ctx.translate(sun,h-(arch?42:25));rays(ctx,r,16,1.28,1.62,'#f2c27a',1.5);disc(ctx,r,'#f2c27a');ctx.restore();
  if(arch){
   land('#5c4679',`M0 ${h-36}C${w*.2} ${h-54} ${w*.45} ${h-52} ${w*.64} ${h-38}S${w*.9} ${h-34} ${w} ${h-44}`);
@@ -507,7 +515,7 @@ function drawWindow(ctx,{width:w,height:h,arch,sun=w*.7,quiet},mirrored){
  // The house, with light in its two windows and the door.
  ctx.translate(arch?w*.2:sun-66,h-(arch?35:26));ctx.fillStyle='#241a38';ctx.fill(new Path2D('M-3 1L13 -11L29 1L27 3L26 2.4V17H0V2.4L-1 3Z'));
  ctx.fillStyle='#ffdc97';ctx.fillRect(4,4,5,5);ctx.fillRect(17,4,5,5);ctx.fillStyle='#f2c27a';ctx.fillRect(10.4,7.5,5.2,9.5);
- ctx.restore();ctx.translate(5,5);edge(ctx,outline(w-10,h-10,arch?w/2-5:round-4,8),'#f2c27acc',.7);
+ ctx.restore();ctx.translate(5,5);edge(ctx,outline(w-10,deep-10,arch?w/2-5:round-4,8),'#f2c27acc',.7);
 }
 // The same window by day: only its frame.
 function drawFrame(ctx,{width:w,height:h}){
@@ -528,13 +536,13 @@ function drawBox(ctx,{width:w,height:h,kind,sky,names},mirrored){
  edge(ctx,shape,{g:'#e0ac5c',h:'#6fa592',gh:'#a9a878'}[kind]??colours.calendar.line,tints?1:.6);
 }
 function drawLine(ctx,{width:w}){ctx.fillStyle=colours.calendar.line;ctx.fillRect(0,0,w,.6)}
-// Every square of the code begins and ends on a whole dot of the canvas, so its edges stay sharp.
-function drawCode(ctx,{x,y,width,rows},_,scale){
- const step=width*scale/(rows.length+8),at=i=>Math.round((i+4)*step);
- ctx.setTransform(1,0,0,1,Math.round(x*scale),Math.round(y*scale));ctx.fillStyle='#17111f';
- rows.forEach((row,i)=>{for(const {0:run,index} of row.matchAll(/1+/g))ctx.fillRect(at(index),at(i),at(index+run.length)-at(index),at(i+1)-at(i))});
+// It begins on a whole dot of the canvas, as every square of its code does.
+function drawCard(ctx,{x,y,width,code},_,scale){
+ const step=width*scale/(code.rows.length+8),edge=Math.round(4*step),wide=Math.round(width*scale);
+ ctx.setTransform(1,0,0,1,Math.round(x*scale),Math.round(y*scale));ctx.fillStyle='#ffffff';ctx.fill(outline(wide,wide,7*scale));
+ ctx.translate(edge,edge);drawCode(ctx,code,wide-2*edge,INKS);
 }
-const drawings={night:drawWindow,frame:drawFrame,box:drawBox,line:drawLine,phase:drawPhase,star:drawStar,sign:drawSign,code:drawCode};
+const drawings={night:drawWindow,frame:drawFrame,box:drawBox,line:drawLine,phase:drawPhase,star:drawStar,sign:drawSign,code:drawCard};
 export async function renderDocumentPage(page,{scale=300/72,signal}={}){
  const stop=()=>{if(signal?.aborted)throw new DOMException('Cancelled','AbortError')};
  stop();await loadExportFonts();stop();
@@ -562,7 +570,7 @@ export function canvasBlob(canvas,type='image/png'){return new Promise((resolve,
 export async function documentPDF(model,{signal,onProgress=()=>{}}={}){
  await import('./vendor/pdf-lib.min.js');
  const pdf=await globalThis.PDFLib.PDFDocument.create();
- pdf.setTitle(model.title);pdf.setCreator('Kul Aam');pdf.setLanguage(model.locale);
+ pdf.setTitle(model.title);pdf.setCreator('Aam');pdf.setLanguage(model.locale);
  for(const [i,page] of model.pages.entries()){
   onProgress(i+1,model.pages.length);
   // A JPEG goes into the file as it is. A PNG is unpacked and packed again, which takes a

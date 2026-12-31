@@ -13,10 +13,13 @@ export default defineConfig({
   retries:process.env.CI ? 1 : 0,
   workers:2,
   reporter:'list',
-  // Generous, because a slow or busy computer is not a fault in the app.
+  // Generous, because a slow or busy computer is not a fault in the app. To record every step
+  // of every test costs two thirds more work, so only the second try of a failed test is
+  // recorded. On your own computer there is none. This repeats only the tests that failed, and
+  // records them: npm run test:browser -- --last-failed --trace=on
   timeout:60000, expect:{timeout:10000},
   use:{baseURL:process.env.KIN_BASE_URL || 'http://127.0.0.1:4173/kin/',
-    locale:'en-US', timezoneId:testTimezone, trace:'retain-on-failure', screenshot:'only-on-failure'},
+    locale:'en-US', timezoneId:testTimezone, trace:'on-first-retry', screenshot:'only-on-failure'},
   projects:[
     {name:'desktop', use:{...devices['Desktop Chrome']}},
     {name:'mobile', use:{...devices['Pixel 7']}},

@@ -20,7 +20,7 @@ export function foldLine(line){let result='',width=0;for(const char of line){con
 export function createCalendar(events,{reminder,summary,description,stamp=new Date()}){
  if(!Object.hasOwn(reminders,reminder))throw Error('Invalid birthday event.');
  const timestamp=stamp.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
- const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Kul Aam//Family birthdays//EN','CALSCALE:GREGORIAN'];
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Aam//Family birthdays//EN','CALSCALE:GREGORIAN'];
  const series=new Set();
  for(const e of [...events].sort((a,b)=>a.day-b.day)){
   if(!Number.isInteger(e.day)||e.day<MIN||e.day>MAX||!['g','h'].includes(e.calendar)||!/^[\w-]{8}$/.test(e.person.id))throw Error('Invalid birthday event.');

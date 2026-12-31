@@ -2,8 +2,8 @@
 
 ## Scope
 
-Kul Aam is a static, offline-capable family birthday app. It was called Kin until
-version 2.0.0. There are no accounts, server-side family database, authentication
+Aam is a static, offline-capable family birthday app. It was called Kin until
+version 2.0.0, and Kul Aam in that version. There are no accounts, server-side family database, authentication
 tokens, analytics, or cloud sync. Use the latest deployed release. Older snapshots
 of the code are not maintained as separate security branches.
 
@@ -75,7 +75,8 @@ worker messages/caching, local serving, shipped dependencies and deployment.
   policy. Worker update requests must come from an in-scope window client.
 - Pako 1.0.11 and PDF-LIB 1.17.1 are explicitly locked, included in dependency
   audits and compared against the shipped files before release. The small
-  bundled QR implementation is included in source analysis. Fonts/icons are
+  bundled QR implementation is included in source analysis. jsQR, which reads the
+  finished QR codes in the tests, is a development dependency only. Fonts/icons are
   local assets; exporting does not call external rendering services.
 - Deployment actions are pinned to verified upstream commit IDs, checkout
   credentials are not retained, and dependency lifecycle scripts are disabled

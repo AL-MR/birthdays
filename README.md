@@ -1,13 +1,13 @@
-# Kul Aam · كل عام
+# Aam · عام
 
-**Every year, may our family be well · كل عام وعائلتنا بخير**
+**A year by the sun, a year by the moon · عامٌ للشمس وعامٌ للقمر**
 
 Everyone's age and birthday in the Gregorian and the Hijri calendar, in English
 and Arabic. Free, no account, works without internet, and the family stays on
-your own device. The name means "every year": كل عام وأنتم بخير is what people wish
-each other on a birthday.
+your own device. The name is the Arabic word for "year". A family has two of them, and
+everybody has a birthday in each.
 
-<p dir="rtl">يعرض تطبيق «كل عام» عمر كل فرد من العائلة وعيد ميلاده بالتقويمين الميلادي والهجري، بالعربية والإنجليزية. وهو مجاني، ولا يحتاج إلى حساب، ويعمل دون إنترنت، وتبقى بيانات العائلة على جهازك.</p>
+<p dir="rtl">يعرض تطبيق «عام» عمر كل فرد من العائلة وعيد ميلاده بالتقويمين الميلادي والهجري، بالعربية والإنجليزية. وهو مجاني، ولا يحتاج إلى حساب، ويعمل دون إنترنت، وتبقى بيانات العائلة على جهازك. وللعائلة فيه عامان: عامٌ للشمس وعامٌ للقمر، ولكل فرد عيد ميلاد في كلٍّ منهما.</p>
 
 **Open the app · افتح التطبيق: [al-mr.github.io/birthdays](https://al-mr.github.io/birthdays/)**
 
@@ -38,6 +38,14 @@ The app is plain HTML, CSS and JavaScript with no build step: **the files in
 | `npm test` | Checks dates, links, saved copies, translations, offline files and security rules |
 | `npx playwright install chromium firefox webkit` | Installs the test browsers, once |
 | `npm run test:browser` | Uses the app like a person would, in three browsers and at phone size |
+
+The browser tests are about a thousand, two at a time, and take a while. GitHub runs all
+of them again before a new version goes online. To go on working at a Linux computer in the
+meantime, let them have only what no other program needs:
+
+```sh
+systemd-run --user --scope -p CPUWeight=idle -p CPUQuota=200% -p MemoryHigh=3G npm run test:browser
+```
 
 To only look at the app, Python is enough: run
 `python3 -m http.server 8080 --bind 127.0.0.1 --directory dist` and open
@@ -75,7 +83,8 @@ version is complete.
 | `core.js`, `hijri-data.js`, `domain.js` | Calendars, ages, birthdays and the link format |
 | `views.js`, `moon.js` | The family list, the birthdays, and tonight's moon |
 | `person-page.js`, `person-form.js`, `date-page.js`, `date-fields.js` | Everything about one person, adding and correcting, another date |
-| `sharing.js`, `backup.js`, `address.js` | Links, QR codes, saved copies, and what is added from them |
+| `sharing.js`, `backup.js`, `address.js` | Links, saved copies, and what is added from them |
+| `code.js` | The QR code: which kind a link needs, and how it is drawn |
 | `calendar-export.js`, `birthdays.js`, `documents.js`, `document-ui.js` | Reminders, printing and greetings |
 | `family-store.js`, `device.js`, `settings.js`, `platform.js`, `install.js` | What is saved on the device, and installing |
 | `i18n.js`, `arabic.js`, `help.js` | Language, plurals, translations and help |
@@ -127,7 +136,7 @@ the last day of that month. Days change at midnight on the device.
 ## Not tested here
 
 Automated tests cannot install the app on a real iPhone or Android phone, scan
-the QR code with a camera, import a calendar file into Apple, Google or Outlook,
+the QR code with a real camera (another program reads it instead), import a calendar file into Apple, Google or Outlook,
 listen with a screen reader, or print on paper. Try these after a large change. Version
 2.0.0 was listened to with Orca on Linux, but not with VoiceOver or TalkBack.
 

@@ -49,5 +49,5 @@ export function createReleaseServer(change = (path, content) => content, cache =
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.env.PORT || 4173);
-  createReleaseServer().listen(port, '127.0.0.1', () => console.log(`Kul Aam release preview: http://127.0.0.1:${port}/kin/`));
+  createReleaseServer().listen(port, '127.0.0.1', () => console.log(`Aam release preview: http://127.0.0.1:${port}/kin/`));
 }

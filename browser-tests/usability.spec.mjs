@@ -242,7 +242,7 @@ const controls=page=>page.evaluate(PERSON=>[...document.querySelectorAll('button
  const words=(el.matches('select,input')?el.closest('label').querySelector('span'):el.querySelector('.day-more')??el).cloneNode(true);words.querySelectorAll('small,svg').forEach(part=>part.remove());return words.textContent.trim();
 }),PERSON);
 const shows=async(page,expected,people=0)=>{await expect.poll(async()=>(await controls(page)).filter(text=>text!==PERSON)).toEqual(expected);expect((await controls(page)).filter(text=>text===PERSON)).toHaveLength(people);expect(new Set(expected).size).toBe(expected.length)};
-const TABS=['Kul Aam','Family','Birthdays','More'],WHICH=['Both','Gregorian','Hijri'];
+const TABS=['Aam','Family','Birthdays','More'],WHICH=['Both','Gregorian','Hijri'];
 
 test('every action has one home, and no page offers the same thing twice',async({page,browserName})=>{
  await onTheDay(page);await keep(page,[ibrahim,salma,omar],{preferences:{}});
@@ -263,8 +263,8 @@ test('every action has one home, and no page offers the same thing twice',async(
 test('the welcome page, the example and a shared family offer only what makes sense there',async({page})=>{
  const person=async()=>{await names(page).first().click();await expect(page.locator('#person-greeting')).toBeVisible();await expect(page.locator('#person-edit')).toHaveCount(0);await close(page)};
  await onTheDay(page);await page.goto('./');await expect(page.locator('#first-person')).toBeVisible();
- await shows(page,['Kul Aam','Family','More','العربية','Another date','Add the first person','I have a family link or copy','See an example']);
- await tab(page,'more');await shows(page,['Kul Aam','Family','More','Open a family link or copy','العربية','English','Install app','Help']);await tab(page,'family');
+ await shows(page,['Aam','Family','More','العربية','Another date','Add the first person','I have a family link or copy','See an example']);
+ await tab(page,'more');await shows(page,['Aam','Family','More','Open a family link or copy','العربية','English','Install app','Help']);await tab(page,'family');
  // The example has one way out, on every page.
  await page.locator('#demo-button').click();await expect(names(page)).toHaveCount(6);await shows(page,[...TABS,'العربية','Another date','Add my own family'],7);await person();
  for(const place of ['birthdays','more']){await tab(page,place);await expect(page.locator('#notice button')).toHaveText(['Add my own family']);await expect(page.locator('#share-button,#add-button')).toHaveCount(2);await expect(page.locator('#share-button:visible,#add-button:visible,#data-menu:visible')).toHaveCount(0)}

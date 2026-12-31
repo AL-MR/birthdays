@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.1.0 — Aam (December 2026)
+
+The app has a new name, **Aam / عام**, "year": عامٌ للشمس وعامٌ للقمر, one year by the sun and one
+by the moon. Nothing else changes for your family: the address, family links, saved copies,
+printed QR codes and reminders work as before.
+
+- **The QR code is a part of the design now**, on paper and in "Share". It has soft shapes and
+  the emblem of the app in the middle, and in "Share" two of its corners have the colours of
+  the sun and the moon. On the sheet of the year it stands in the ground below the house. On
+  the page of a month it stands at the end of the band, and there its squares are larger than
+  before, so a phone should read it from further away. On paper that is also true for large
+  families.
+- On the printed sheet of a year, a long name is no longer cut before its last letter.
+- Help says what the name means.
+
 ## 2.0.0 — Kul Aam (December 2026)
 
 The app has a new name, **Kul Aam / كل عام** ("every year", the first words of the wish
@@ -96,9 +111,11 @@ the app does not show them any more.
 - Safari on iPhone and iPad keeps a Home Screen app separate from the browser. The
   install steps now say so, the new icon opens with your family link in it, and
   the app offers to keep that family.
-- An icon that is already on an iPhone keeps its old name and picture. To change
-  it, copy your family link first, then remove the icon and add it again: removing
-  it can also remove the family saved in it.
+- An icon that is already on an iPhone keeps its old name and picture, and goes on
+  opening the app at its first address. To move, send yourself the family link from
+  it, open the new address in Safari, paste the link under "Open a family link or
+  copy", and add a new icon from there. Remove the old one last: removing it can
+  also remove the family saved in it.
 - Safari can erase a site that has not been opened for a week. People at risk are
   now told, and offered the two ways to avoid it.
 - The reminder to keep your family somewhere else leads to the family link, because a

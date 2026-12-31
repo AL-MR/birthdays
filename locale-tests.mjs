@@ -82,8 +82,8 @@ for(const [,text] of helpSections)add(text,'help.js');
 assert.ok(shown.size>240,`Only ${shown.size} texts were found; the search is broken`);
 // Not translated texts: button styles, month names (i18n.js has its own), names
 // of devices, and the two texts that are only shown in one of the languages.
-const other=new Set(['primary','secondary','quiet',...core.gMonths,...core.hMonths,'Apple Computer, Inc.','Switch to English','Kul Aam — Family ages and birthdays',
- 'PRODID:-//Kul Aam//Family birthdays//EN']);
+const other=new Set(['primary','secondary','quiet',...core.gMonths,...core.hMonths,'Apple Computer, Inc.','Switch to English','Aam — Family ages and birthdays',
+ 'PRODID:-//Aam//Family birthdays//EN']);
 const missing=[...shown].filter(([text])=>!Object.hasOwn(i.messages,text)&&!technical.has(text)&&!other.has(text));
 assert.deepEqual(missing,[],'Missing Arabic translations');
 for(const text of technical)assert.ok(shown.has(text),`No longer used, remove it from the list: ${text}`);

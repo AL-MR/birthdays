@@ -60,13 +60,13 @@ test('a browser that is too old says so instead of staying blank',async({browser
 });
 
 test('the installed app has a name and icon in the language of the device',async({page,browser,baseURL,browserName})=>{
- await page.goto('./');await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content','Kul Aam');
+ await page.goto('./');await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content','Aam');
  const context=await browser.newContext({locale:'ar'}),arabic=await context.newPage();
  try{
-  await arabic.goto(baseURL);await expect(arabic.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content','كل عام');await expect(arabic).toHaveTitle(/^كل عام/);
+  await arabic.goto(baseURL);await expect(arabic.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute('content','عام');await expect(arabic).toHaveTitle(/^عام/);
   // Safari must not see a manifest: see the iPhone tests.
   if(browserName==='webkit')await expect(arabic.locator('link[rel=manifest]')).toHaveCount(0);
-  else for(const [view,file,name] of [[page,'manifest.webmanifest','Kul Aam'],[arabic,'manifest-ar.webmanifest','كل عام']]){
+  else for(const [view,file,name] of [[page,'manifest.webmanifest','Aam'],[arabic,'manifest-ar.webmanifest','عام']]){
    const href=await view.locator('link[rel=manifest]').evaluate(link=>link.href);expect(href).toBe(baseURL+file);
    const manifest=await (await view.request.get(href)).json();expect(manifest.short_name).toBe(name);for(const icon of manifest.icons)expect((await view.request.get(new URL(icon.src,href).href)).ok()).toBe(true);
   }

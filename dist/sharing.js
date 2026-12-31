@@ -6,15 +6,14 @@ import {$,$$,esc,nameTag,together,button,mountSelection,download,focusField,tell
 import {familyURL} from './address.js';
 import {icon} from './icons.js';
 import {byAge} from './views.js';
-import QRCode from './vendor/qr.js';
+import {codeFor,drawCode} from './code.js';
 
 const LONG_LINK=2000;
+// The code on a white card, with four empty squares around it.
 function drawQR(canvas,url){
- const qr=new QRCode(-1,1);qr.addData(url);qr.make();
- const n=qr.getModuleCount(),scale=Math.ceil(960/(n+8)),ctx=canvas.getContext('2d');
- canvas.width=canvas.height=(n+8)*scale;canvas.classList.toggle('dense',n>69);
- ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#24213d';
- for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(qr.isDark(r,c))ctx.fillRect((c+4)*scale,(r+4)*scale,scale,scale);
+ const code=codeFor(url,600),n=code.rows.length,step=Math.ceil(1200/(n+8)),ctx=canvas.getContext('2d');
+ canvas.width=canvas.height=(n+8)*step;canvas.classList.toggle('dense',n>65);
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.translate(4*step,4*step);drawCode(ctx,code,n*step);
 }
 
 // What a received list would change. The same birthday and the same name written
@@ -45,7 +44,7 @@ export function createSharing({state,modal,close,commit,toast,notice,ownFamily,o
  async function copyFamilyLink(){if(await copy(familyURL(state.people)))settings.markKept(state.people)}
  function saveCopy(records){
   const day=new Date(today()*86400000).toISOString().slice(0,10);
-  download(new Blob([createBackup(records)],{type:'application/json;charset=utf-8'}),'kul-aam-family-'+day+'.json');
+  download(new Blob([createBackup(records)],{type:'application/json;charset=utf-8'}),'aam-family-'+day+'.json');
   settings.markKept(records);
  }
  // Everybody, with one press. The file is the same that "Open" reads.

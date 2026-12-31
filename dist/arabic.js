@@ -3,13 +3,13 @@
 // translation, and that both keep the same {placeholders}.
 //
 // House style: short sentences; words that fit women and men alike; "التطبيق" or
-// "تطبيق «كل عام»" inside a sentence, because "كل عام" alone just means "every year"; and
+// "تطبيق «عام»" inside a sentence, because "عام" alone just means "year" or "general"; and
 // never "·" beside a number, because it looks exactly like the digit ٠.
 export const arabic={
  // The page itself
  'Skip to content':'انتقل إلى المحتوى',
- 'Kul Aam home':'الصفحة الرئيسية',
- 'Kul Aam':'كل عام',
+ 'Aam home':'الصفحة الرئيسية',
+ 'Aam':'عام',
  'Pages':'الصفحات',
  'Family':'العائلة',
  'Birthdays':'أعياد الميلاد',
@@ -103,7 +103,7 @@ export const arabic={
  'Loading…':'جارٍ التحميل…',
  'This needs the new version of the app.':'يحتاج هذا إلى الإصدار الجديد من التطبيق.',
  'This could not be opened. Check your connection and try again.':'تعذّر الفتح. تحقق من الاتصال ثم أعد المحاولة.',
- 'This app used to be called Kin. Now it is called Kul Aam, and it looks new. Your family has not changed: {people}.':'كان اسم هذا التطبيق «كِن»، وأصبح اسمه الآن «كل\u00a0عام»، وله شكل جديد. عائلتك كما هي: {people}.',
+ 'This app used to be called Kin. Now it is called Aam, and it looks new. Your family has not changed: {people}.':'كان اسم هذا التطبيق «كِن»، وأصبح اسمه الآن «عام»، وله شكل جديد. عائلتك كما هي: {people}.',
  'The app no longer has groups.':'لم تعد في التطبيق مجموعات.',
  'This device also has a family list from an older address.':'توجد على هذا الجهاز أيضًا قائمة عائلة من عنوان أقدم.',
  'Look at it':'عرضها',
@@ -291,7 +291,7 @@ export const arabic={
  '{name}’s birthday ({calendar})':'عيد ميلاد {name} (بالتقويم {calendar})',
  '{name}’s birthday':'عيد ميلاد {name}',
  'Birth date: {date}':'تاريخ الميلاد: {date}',
- 'Added from Kul Aam.':'أُضيف من تطبيق «كل عام».',
+ 'Added from Aam.':'أُضيف من تطبيق «عام».',
  'The file is downloading. Open it to finish.':'جارٍ تنزيل الملف. افتحه لإكمال الخطوات.',
 
  // Printing and greetings
@@ -334,7 +334,7 @@ export const arabic={
  'Scan to open our family':'امسح الرمز بهاتفك لترى عائلتنا',
  'Point your phone’s camera at the code.':'وجّه كاميرا هاتفك إلى الرمز.',
  'You will see everyone’s age and the next birthday, in both calendars.':'سترى عمر كل فرد وعيد الميلاد القادم، بالتقويمين.',
- 'Made with Kul Aam':'من تطبيق «كل عام»',
+ 'Made with Aam':'من تطبيق «عام»',
  'Happy birthday!':'كل عام وأنت بخير!',
 
  // Installing
@@ -383,6 +383,8 @@ export const arabic={
  'When a month is too short for a birthday, such as 29 February or the 30th of a Hijri month, the birthday is on the last day of that month.':'قد لا يأتي يوم الميلاد في كل سنة، مثل ٢٩ فبراير أو يوم ٣٠ من شهر هجري، فيكون عيد الميلاد عندها في آخر يوم من ذلك الشهر.',
  'Which Hijri calendar?':'أي تقويم هجري يستخدمه التطبيق؟',
  'Umm al-Qura. It may differ by a day from the moon sighting in your country.':'تقويم أم القرى. قد يختلف يومًا عن رؤية الهلال في بلدك.',
+ 'What does the name mean?':'ماذا يعني اسم التطبيق؟',
+ 'Aam is Arabic for “year”, and often for a good one. A family has two of them, one by the sun and one by the moon, and everyone has a birthday in each.':'العام هو السنة، وكثيرًا ما يُقال لسنة الخير. وللعائلة عامان: عامٌ للشمس وعامٌ للقمر، ولكل فرد عيد ميلاد في كلٍّ منهما.',
  'Does it work without internet?':'هل يعمل دون إنترنت؟',
  'Yes, once it has been opened with internet. The last line in More says when it is ready.':'نعم، بعد فتحه مرة واحدة مع اتصال بالإنترنت. يظهر ذلك في آخر سطر من صفحة «المزيد».',
 };

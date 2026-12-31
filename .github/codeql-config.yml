@@ -1,4 +1,4 @@
-name: Kul Aam security checks
+name: Aam security checks
 queries:
   - uses: security-extended
 paths:

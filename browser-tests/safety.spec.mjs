@@ -183,7 +183,7 @@ test('a copy holds everyone, whatever is being browsed, and only a complete one 
  await page.locator('#family-search').fill('Omar');await expect(row).toHaveCount(1);
  // A link without somebody is no copy of the family.
  await page.locator('#share-button').click();await page.locator('#share-selection summary').click();await page.locator('#share-selection .selection-person[value="'+layla.id+'"]').uncheck();await page.locator('#copy-share').click();expect(await copied(page)).toHaveLength(13);await page.locator('#close-modal').click();await expect(reminder).toBeVisible();
- const download=async button=>{const pending=page.waitForEvent('download');await button.click();const file=await pending;expect(file.suggestedFilename()).toMatch(/^kul-aam-family-\d{4}-\d{2}-\d{2}\.json$/);return decode(JSON.parse(await readFile(await file.path(),'utf8')).data)};
+ const download=async button=>{const pending=page.waitForEvent('download');await button.click();const file=await pending;expect(file.suggestedFilename()).toMatch(/^aam-family-\d{4}-\d{2}-\d{2}\.json$/);return decode(JSON.parse(await readFile(await file.path(),'utf8')).data)};
  await page.locator('#tools-tab').click();expect(await download(page.locator('#backup-button'))).toEqual(family);await expect(page.locator('#toast-text')).toHaveText('The copy is downloading. The file is still on this device, so send it to yourself too.');
  await page.locator('#people-tab').click();await expect(row).toHaveCount(1);await expect(reminder).toBeHidden();
  // From then on it only says who is missing in that copy.
@@ -249,7 +249,7 @@ test('people who knew the app as Kin are told its new name once, and new people 
  await page.goto('about:blank');await page.goto('./'+encode([amina]));await page.locator('#confirm-merge').click();await expect(page.locator('.person-row')).toHaveCount(1);await page.reload();await expect(page.locator('.person-row')).toHaveCount(1);await expect(notice).toBeHidden();
  // The same family, kept by an earlier version.
  await page.evaluate(()=>localStorage.removeItem('kin.device.v1:'+location.pathname));await page.reload();
- await expect(notice).toContainText('Now it is called Kul Aam');await expect(page.locator('.person-row')).toHaveCount(1);await page.locator('#notice button').click();await expect(notice).toBeHidden();
+ await expect(notice).toContainText('Now it is called Aam');await expect(page.locator('.person-row')).toHaveCount(1);await page.locator('#notice button').click();await expect(notice).toBeHidden();
  await page.reload();await expect(page.locator('.person-row')).toHaveCount(1);await expect(notice).toBeHidden();
 });
 

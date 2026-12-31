@@ -418,7 +418,7 @@ function visible(){
 }
 function localizedShell(){
  document.documentElement.lang=language();document.documentElement.dir=language()==='ar'?'rtl':'ltr';
- document.title=language()==='ar'?'كل عام — أعمار العائلة وأعياد ميلادها':'Kul Aam — Family ages and birthdays';
+ document.title=language()==='ar'?'عام — أعمار العائلة وأعياد ميلادها':'Aam — Family ages and birthdays';
  $$('[data-i18n]').forEach(el=>el.textContent=t(el.dataset.i18n));
  $$('[data-i18n-label]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.i18nLabel)));
  $('#language-button').textContent=language()==='ar'?'English':'العربية';$('#language-button').lang=language()==='ar'?'en':'ar';
@@ -514,7 +514,7 @@ function drawRecovery(box){
  if(!$('.recovery'))say(title+'. '+text);
  box.innerHTML=`<div class="empty recovery"><h2>${title}</h2><p>${text}</p><div class="empty-actions">${button('retry-family','Try again','primary')}${button('have-link','I have a family link or copy')}${button('save-unreadable','Save the copy that cannot be opened')}<button type="button" class="quiet" id="new-family">${t('Start with an empty list')}</button></div></div>`;
  $('#retry-family').onclick=()=>location.reload();$('#have-link').onclick=sharing.openImport;
- $('#save-unreadable').onclick=()=>download(new Blob([familyStore.unreadable],{type:'text/plain;charset=utf-8'}),'kul-aam-unopened-family.txt');
+ $('#save-unreadable').onclick=()=>download(new Blob([familyStore.unreadable],{type:'text/plain;charset=utf-8'}),'aam-unopened-family.txt');
  $('#new-family').onclick=()=>{
   modal('Start with an empty list',`<p class="prose">${t('The copy that cannot be opened stays on this device, but the app will show the new list from now on.')}</p><div class="dialog-actions">${button('keep-waiting','Cancel')}${button('confirm-new','Start with an empty list','primary')}</div>`);
   $('#keep-waiting').onclick=close;$('#confirm-new').onclick=()=>{state.recovery=false;close();render();people.edit()};
@@ -605,7 +605,7 @@ function tellNewName(){
  if(state.people.length){
   if($('#modal').open||noticeState)return;
   const grouped=device.value.groups.some(g=>g.members.length),count=state.people.length;
-  notice(()=>[t('This app used to be called Kin. Now it is called Kul Aam, and it looks new. Your family has not changed: {people}.',{people:quantity(count,'person')}),
+  notice(()=>[t('This app used to be called Kin. Now it is called Aam, and it looks new. Your family has not changed: {people}.',{people:quantity(count,'person')}),
    grouped?t('The app no longer has groups.'):''].filter(Boolean).join(' '),{dismiss:true});
  }
  device.value.preferences.renamed=true;device.save();

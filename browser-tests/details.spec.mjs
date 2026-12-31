@@ -1,4 +1,4 @@
-import {test,expect,encode,calendars,person,born,crowd,store,keep,names,rowOf,tab,edit,savedPeople,addPerson,fillPerson,choose,still,largeText} from './helpers.mjs';
+import {test,expect,encode,calendars,person,born,crowd,store,keep,names,rowOf,tab,edit,savedPeople,addPerson,fillPerson,choose,still,largeText,scan} from './helpers.mjs';
 import {age,today} from '../dist/core.js';
 import {quantity,date} from '../dist/i18n.js';
 
@@ -172,10 +172,10 @@ test('names keep still when a link becomes short enough for a code',async({page,
 test('the code is large enough for a camera, and fits on the screen',async({page})=>{
  // The more people, the finer the pattern. The smallest square is what a camera must see.
  for(const count of [2,20,95]){
-  await keep(page,crowd(count));
+  await keep(page,crowd(count));await openPicker(page,'share');expect(await scan(page.locator('#qr')),count+' people').toBe(page.url());await close(page);
   for(const [width,height,least] of [[1280,800,2.2],[390,844,2],[844,390,1.8],[320,568,1.6]]){
    await phone(page,width,height);await openPicker(page,'share');const qr=page.locator('#qr');await expect(qr).toBeVisible();
-   const box=await qr.boundingBox(),squares=await qr.evaluate(canvas=>{const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height),row=[...Array(canvas.width).keys()].map(x=>data[((canvas.width*Math.floor(canvas.height/2)+x)*4)]<128);let least=Infinity,run=1;for(let x=1;x<row.length;x++){if(row[x]===row[x-1])run++;else{least=Math.min(least,run);run=1}}return canvas.width/least});
+   const box=await qr.boundingBox(),squares=await qr.evaluate(canvas=>{const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height);return canvas.width/(Math.floor(data.findIndex((light,i)=>i%4===0&&light<128)/4/canvas.width)/4)});
    const at=`${count} people, ${width} x ${height}`;expect(box.width/squares,at).toBeGreaterThanOrEqual(least);expect(box.height,at).toBeLessThanOrEqual(height*.82);expect(Math.abs(box.width-box.height),at).toBeLessThanOrEqual(1);
    await close(page);
   }

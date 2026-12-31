@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import './dist/vendor/pako.min.js';
 import {calendars,MIN,MAX,encode,decode,today,fingerprint} from './dist/core.js';
 import {referenceDay,ageAt,yearBounds,eventsBetween,searchKey,nameFilter} from './dist/domain.js';
@@ -226,7 +227,7 @@ for(const [locale,name,own,page] of [['en','عبد الرحمن','\u200f','\u200
 for(const name of ['م'.repeat(60),'N'.repeat(120)])for(const locale of ['en','ar']){
  const person=p(41,1990,5,5,name),event=eventsBetween([person],calendars.g.toDay(2027,1,1),calendars.g.toDay(2027,12,31))[0];
  for(const layout of ['annual','monthly'])for(const [calendar,year] of [['g',2027],['h',1448]])assert.equal(createCalendarDocument([person],{year,calendar,locale,layout,showAges:true}).events.length,2);
- const card=createCardDocument(event,{locale});assert.equal(card.pages.length,1);assert.ok(!card.pages[0].ops.some(op=>/Kul Aam|تطبيق/.test(op.text??'')),'A greeting is from a person, not from an app');
+ const card=createCardDocument(event,{locale});assert.equal(card.pages.length,1);assert.ok(!card.pages[0].ops.some(op=>/Aam|تطبيق/.test(op.text??'')),'A greeting is from a person, not from an app');
 }
 
 // ---- A printed month shows every date once, in both calendars, inside the page.
@@ -307,22 +308,71 @@ for(const [locale,first,friday,column] of [['en','Monday','Friday',4],['ar','ا�
  // On 28 October 2028 both birthdays of Huda are on one day: the day has one sign for both.
  const both=createCalendarDocument([family[1]],{year:2028,locale:'en',layout:'monthly'}).pages[9];assert.equal(both.events.length,2);assert.deepEqual(both.ops.filter(op=>op.type==='sign'&&op.around).map(op=>op.kind),['gh']);
 }
-// ---- The QR code on paper: the same link in it, white around it, and never one that is too small.
+// ---- The QR code on paper: another program reads it, and it is never too small for a phone.
 {
- const {default:QRCode}=await import('./dist/vendor/qr.js'),people=n=>Array.from({length:n},(_,i)=>p(100+i,1950+i%70,1+i%12,1+i%28,'Person '+(i*48271%99991).toString(36)));
+ const jsQR=(await import('jsqr')).default,{codeFor,STRENGTHS}=await import('./dist/code.js'),people=n=>Array.from({length:n},(_,i)=>p(100+i,1950+i%70,1+i%12,1+i%28,'Person '+(i*48271%99991).toString(36)));
+ // Four dots for a square, and in the middle the emblem: dark, with a light sun.
+ const scan=({rows,hole})=>{
+  const n=rows.length,wide=(n+8)*4,dots=new Uint8ClampedArray(wide*wide*4).fill(255);
+  for(let y=0;y<4*n;y++)for(let x=0;x<4*n;x++){const away=[x,y].map(at=>Math.abs((at+.5)/4-n/2)),at=((y+16)*wide+x+16)*4;if(Math.max(...away)<hole/2?Math.hypot(...away)>1.5:rows[y>>2][x>>2]==='1')dots.fill(0,at,at+3)}
+  return jsQR(dots,wide,wide)?.data;
+ };
  for(const locale of ['en','ar'])for(const layout of ['annual','monthly'])for(const n of [1,8,30,60,120]){
   const link='https://family.example/'+encode(people(n)),{pages}=createCalendarDocument(people(n),{year:2027,locale,layout,link}),codes=pages.flatMap(page=>page.ops.filter(op=>op.type==='code').map(op=>({...op,page})));
-  const own=new QRCode(-1,1);own.addData(link);own.make();const size=own.getModuleCount();
   // Beside every month, below the first window, or on a last page of its own.
   assert.ok(codes.length===1||codes.length===12,`${codes.length} codes for ${n}`);if(codes.length===1&&codes[0].page!==pages[0])assert.equal(codes[0].page,pages.at(-1));
-  for(const code of codes){
-   assert.equal(code.rows.length,size);assert.ok(code.rows.every((row,y)=>[...row].every((dot,x)=>dot===(own.isDark(y,x)?'1':'0'))),'The squares are those of the link');
-   const square=code.width/(size+8);assert.ok(square>=1.19,`${n} people: squares of ${square} points`);assert.equal(code.width,code.height);
-   for(const op of code.page.ops)if(op.type==='text')assert.ok(op.x+op.width<=code.x||op.x>=code.x+code.width||op.y<=code.y||op.y-op.size*.7>=code.y+code.height,op.text+' is on the white around the code');
-   assert.match([code.page.title,...code.page.text].join(' '),locale==='ar'?/امسح الرمز/:/Scan to open our family/);
+  assert.equal(scan(codes[0].code),link,`${n} people, ${layout}`);
+  for(const {code,x,y,width,height,page} of codes){
+   assert.deepEqual(code,codes[0].code);assert.equal(width,height);assert.ok(inside(page,{x,y,width,height}));
+   // Four empty squares on every side, and every square covers whole dots of a printer: at least six, half a millimetre.
+   const dots=width/(code.rows.length+8)/72*300;assert.ok(dots>5.99&&Math.abs(dots-Math.round(dots))<1e-6,`${n} people: squares of ${dots} dots`);
+   for(const op of page.ops)if(op.type==='text')assert.ok(op.x+op.width<=x||op.x>=x+width||op.y<=y||op.y-op.size*.7>=y+height,op.text+' is on the white around the code');
+   // The invitation is drawn, and it is also in what a screen reader hears.
+   for(const words of [[page.title,...page.text],page.ops.map(op=>op.type==='text'?op.text:'')])assert.match(words.join(' ').replace(/[\s\u200e\u200f]+/g,' '),locale==='ar'?/امسح الرمز/:/Scan to open our family/);
   }
  }
  assert.ok(createCalendarDocument(people(8),{year:2027}).pages.every(page=>page.ops.every(op=>op.type!=='code')),'Only when it was asked for');
+ // A code takes nothing from the sheet of the year: no name, no date beside it, and no second sheet.
+ const words=page=>page.ops.flatMap(op=>op.type==='text'?op.text.replace(/[,،\u200e\u200f]/g,'').split(/\s+/):[]).filter(Boolean);
+ for(const locale of ['en','ar'])for(const showAges of [false,true])for(const [n,birthdays] of [[2],[3],[5],[8],[16],[19],[23],[30],[40,'h'],[42]]){
+  const [bare,coded]=['','https://family.example/'+encode(people(n))].map(link=>createCalendarDocument(people(n),{year:2027,birthdays,locale,showAges,link}).pages.filter(page=>page.ops.every(op=>op.type!=='frame')));
+  assert.equal(coded.length,bare.length,`${n} people: a second sheet`);
+  coded.forEach((page,i)=>{const left=words(page);for(const word of words(bare[i])){const at=left.indexOf(word);assert.ok(at>=0,`${n} people, ${locale}: "${word}" has gone`);left.splice(at,1)}});
+ }
+ // Nor does it cut a name, and a long one that just fills its line stays whole.
+ for(const [n,surname] of [[23,''],[11,'Al-Mohammed'],[11,'Schwarzenberg'],[14,'Schwarzenberg']])for(const showAges of [false,true]){
+  const family=people(n).map((person,i)=>({...person,name:(['Abdulrahman','Huda','Mohammed','Noura','Abdulmohsen','Omar','Sara','Yusuf'][i%8]+' '+surname).trim()})),whole=family.flatMap(({name})=>name.split(' '));
+  for(const link of ['','https://family.example/'+encode(family)])for(const {ops} of createCalendarDocument(family,{year:2027,locale:'en',showAges,link}).pages)for(const word of words({ops:ops.filter(op=>op.bold===500&&!op.tone)}))assert.ok(whole.includes(word),`${n} people: "${word}" is a piece of a name`);
+ }
+ // The emblem hides squares, and a code can repair only so many. It repairs itself in parts, and
+ // the squares of every part lie all over it. None may lose half of its reserve to the emblem.
+ const source=await readFile('dist/vendor/qr.js','utf8')+';export const Parts=require("./QRRSBlock")',{default:QR,Parts}=await import('data:text/javascript,'+encodeURIComponent(source));
+ const lost=({rows,hole})=>{
+  const n=rows.length,type=(n-17)/4,strength=(rows[8][0]==='1'?0:2)+ +rows[8][1],qr=new QR(type,strength),near=at=>Math.abs(at-(n-1)/2)<hole/2;let free;
+  qr.addData('a');qr.getBestMaskPattern=()=>0;qr.mapData=()=>{free=qr.modules.map(row=>row.map(square=>square===null))};qr.make();
+  const parts=Parts.getRSBlocks(type,strength).map(part=>({text:part.dataCount,reserve:part.totalCount-part.dataCount,hidden:new Set})),letters=[];
+  for(const kind of ['text','reserve'])for(let i=0;i<Math.max(...parts.map(part=>part[kind]));i++)for(const part of parts)if(i<part[kind])letters.push([part,kind+i]);
+  let bit=0,up=true;for(let right=n-1;right>0;right-=right===8?3:2,up=!up)for(let i=0;i<n;i++)for(const x of [right,right-1]){
+   const y=up?n-1-i:i;if(!free[y][x])continue;const letter=letters[bit++>>3];if(letter&&near(x)&&near(y))letter[0].hidden.add(letter[1]);
+  }
+  assert.ok(letters.length<=bit/8);return [strength,Math.max(...parts.map(part=>part.hidden.size/(part.reserve>>1)))];
+ };
+ // Every size of every strength, whether a link happens to need it or not.
+ for(const [strength,most,emblems] of STRENGTHS){
+  assert.equal(emblems.length,(most-17)/4);
+  for(let n=21;n<=most;n+=4){
+   const half=parseInt(emblems[(n-21)/4],36),rows=Array.from({length:n},(_,y)=>(y===8?['10','11','00','01'][strength]:'').padEnd(n,'0'));if(!half){assert.ok(n<41,`No emblem in ${n}`);continue}
+   const [found,part]=lost({rows,hole:2*half+1});assert.equal(found,strength);assert.ok(half>1&&part<=.45,`The emblem takes ${Math.round(part*100)} % of a code with ${n} squares`);
+  }
+ }
+ // On paper a square covers whole dots of a printer. In the Share window every fraction counts,
+ // and a long link has as few squares as it can.
+ for(const length of [11,60,126,300,540,801,1300,1990]){
+  const link='x'.repeat(length),few=new QR(-1,1);few.addData(link);few.make();
+  for(const room of [430,491,625,1125]){const code=codeFor(link,room,6);if(code)assert.ok(code.dots>=6&&code.dots===Math.floor(room/(code.rows.length+8)));else assert.ok(room/(few.getModuleCount()+8)<6)}
+  const code=codeFor(link,600);assert.equal(code.dots,600/(code.rows.length+8));if(length>400)assert.equal(code.rows.length,few.getModuleCount(),`${length} letters`);
+ }
+ assert.equal(codeFor('x'.repeat(2954),600),null,'More than a code can hold');
 }
 // Nobody turns 0, even on a print of the year they were born.
 const birthYear=createCalendarDocument([p(40,2026,5,5,'Baby')],{year:2026,showAges:true});assert.equal(birthYear.events.length,0);

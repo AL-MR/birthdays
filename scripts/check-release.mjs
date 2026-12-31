@@ -19,7 +19,7 @@ assert.equal((await read('help.js')).match(/export const VERSION='([^']+)'/)?.[1
 const described=[...(await readFile('CHANGELOG.md','utf8')).matchAll(/^## (\S+)/gm)].map(([,name])=>name);
 assert.ok(described.includes(version),'Describe this version in CHANGELOG.md');
 const readme=new TextDecoder('utf-8',{fatal:true}).decode(await readFile('README.md'));
-assert.match(readme,/^# Kul Aam\b/,'The README must stay readable UTF-8 text');
+assert.match(readme,/^# Aam\b/,'The README must stay readable UTF-8 text');
 
 // Every file of the app is available offline, and changes reach people.
 const cached=new Set(offlineFiles(worker));
@@ -57,4 +57,4 @@ for(const name of ['pako','pdf-lib']){
  const text=value=>value.replaceAll('\r\n','\n').trim();
  assert.equal(text(await read(`vendor/${name}.min.js`)),text(await readFile(`node_modules/${name}/dist/${name}.min.js`,'utf8')),`dist/vendor/${name}.min.js differs from the audited package`);
 }
-console.log(`PASS: Kul Aam ${version}: version numbers, offline files and fingerprint, imports, install files and bundled libraries.`);
+console.log(`PASS: Aam ${version}: version numbers, offline files and fingerprint, imports, install files and bundled libraries.`);

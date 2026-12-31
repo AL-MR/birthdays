@@ -80,7 +80,7 @@ const wholeYear=(calendar,year)=>{try{return !!yearBounds(calendar,year)}catch{r
 // More does not fit into a code that can still be read from paper.
 const LONGEST_CODE=2000;
 export function openPrint({state,modal,device,which}){
- const {preferences}=device.value,saved=preferences.export??{},sharing=canShare('kul-aam.pdf','application/pdf');
+ const {preferences}=device.value,saved=preferences.export??{},sharing=canShare('aam.pdf','application/pdf');
  const years=['g','h'].flatMap(c=>{const [year]=calendars[c].parts(today());return [year,year+1].filter(y=>wholeYear(c,y)).map(y=>[c+'-'+y,yearName(y,c)])});
  modal('Print a calendar',`<div class="fields"><label class="form-field"><span>${t('Year')}</span><select id="print-year">${years.map(([value,name])=>`<option value="${value}">${name}</option>`).join('')}</select></label>
    <label class="form-field"><span>${t('Pages')}</span><select id="print-layout"><option value="annual">${t('Whole year')}</option><option value="monthly">${t('Each month')}</option></select></label>

@@ -1,5 +1,5 @@
 // Release number shown on the More page. "npm test" checks that it matches the package.
-export const VERSION='2.0.0';
+export const VERSION='2.1.0';
 export const helpSections=[
  ['h3','Does the app remind me of birthdays?'],
  ['p','Not by itself, but your calendar app can. In Birthdays, choose Remind me, then which birthdays. Gregorian birthdays come back every year. Hijri birthdays are added for the next 10 years, because their Gregorian date moves each year.'],
@@ -25,5 +25,7 @@ export const helpSections=[
  ['h3','Which Hijri calendar?'],
  ['p','Umm al-Qura. It may differ by a day from the moon sighting in your country.'],
  ['h3','Does it work without internet?'],
- ['p','Yes, once it has been opened with internet. The last line in More says when it is ready.']
+ ['p','Yes, once it has been opened with internet. The last line in More says when it is ready.'],
+ ['h3','What does the name mean?'],
+ ['p','Aam is Arabic for “year”, and often for a good one. A family has two of them, one by the sun and one by the moon, and everyone has a birthday in each.']
 ];

@@ -17,21 +17,21 @@
   root.lang=arabicDevice?'ar':'en';root.dir=arabicDevice?'rtl':'ltr';
   document.addEventListener('DOMContentLoaded',function(){
    const link=document.createElement('a');link.href=location.href;link.target='_blank';link.rel='noopener noreferrer';
-   link.textContent=arabicDevice?'فتح التطبيق':'Open Kul Aam';
-   const notice=box('embedded-notice',arabicDevice?'لحماية بيانات عائلتك، افتح التطبيق في نافذة مستقلة.':'To protect your family data, open Kul Aam in its own window.',link);
+   link.textContent=arabicDevice?'فتح التطبيق':'Open Aam';
+   const notice=box('embedded-notice',arabicDevice?'لحماية بيانات عائلتك، افتح التطبيق في نافذة مستقلة.':'To protect your family data, open Aam in its own window.',link);
    document.body.replaceChildren(notice);
   },{once:true});return;
  }
  let ar=arabicDevice;
  try{const saved=localStorage.getItem('kin.language');if(saved==='ar'||saved==='en')ar=saved==='ar'}catch(error){/* Storage is blocked. */}
  root.lang=ar?'ar':'en';root.dir=ar?'rtl':'ltr';root.dataset.booting='true';
- document.title=ar?'كل عام — أعمار العائلة وأعياد ميلادها':'Kul Aam — Family ages and birthdays';
+ document.title=ar?'عام — أعمار العائلة وأعياد ميلادها':'Aam — Family ages and birthdays';
 
  // Name of the installed app. On Apple devices the icon must keep the address
  // it was made from, with the family link in it, because the installed app has
  // storage of its own. A manifest would replace that address, so remove it.
  const manifest=document.querySelector('link[rel=manifest]'),title=document.querySelector('meta[name=apple-mobile-web-app-title]');
- if(ar&&title)title.content='كل عام';
+ if(ar&&title)title.content='عام';
  if(manifest){if(navigator.vendor==='Apple Computer, Inc.')manifest.remove();else if(ar)manifest.href='./manifest-ar.webmanifest'}
 
  const booting=function(){return root.hasAttribute('data-booting')};

@@ -1,4 +1,4 @@
-# Why Kul Aam looks the way it does
+# Why Aam looks the way it does
 
 For whoever changes the app next. The notes about earlier designs are in the history of
 this file.
@@ -140,9 +140,42 @@ every name has a sun or a moon, and the foot of the page says what they mean. Wi
 there is nothing to tell apart.
 
 **The QR code on paper holds the people who are ticked in that window, and nobody else.** Right
-below the tick it says who can read it, because visitors see the wall too. Its squares are never too small
-for the camera of a phone: a large family has the code on a page of its own, and a very large
-one gets none and is told so.
+below the tick it says who can read it, because visitors see the wall too. A square of it is
+never smaller than half a millimetre: a large family has the code on a page of its own, and a
+very large one gets none and is told so.
+
+**The QR code is a part of the picture.** A bare black pattern looked like a sticker on a
+finished page. Now it has soft shapes in the colour of the night, the colours of the sun and
+the moon in two of its corners, and the emblem in the middle. It stands on a white card in the
+ground below the house, at the end of the band of a month, or in a night sky of its own in
+"Share". None of that may make it harder to scan, so these things are fixed, and the tests
+watch them:
+
+- The emblem takes at most 45 % of what the code can repair, in every part of it, at every
+  size.
+- Its sun stands exactly in the middle, with a dark ring around it. Many codes have a small
+  mark there, and with the sun a little aside, as in the icon, one of three readers found
+  nothing.
+- The dots in the corners are soft squares, and on paper nearly black. Round ones were missed
+  more often. A printer without colours makes everything lighter of small black dots, and then
+  two of three readers often lose the corner. On a screen the dots are bright.
+- White surrounds the code on all four sides, at least four squares wide.
+- Another program reads the finished PDF and the window. It is not the one that made the code.
+
+The calendar comes before the code. On the sheet of a year the card is only as wide as the lists
+of names allow. With a wide card, a dozen people lost the dates beside their names, two dozen
+got a second sheet that was half empty, and long names were cut. If every card costs one of
+these, the code has a page of its own.
+
+It was tried in simulated photos of finished pages, slanted, blurred and noisy, from near and
+from far, in colour and from a black and white printer, with three different readers. What
+counted most was the size of a square, far more than how much a code can repair, so `code.js`
+takes the kind with the largest squares. Only from nine dots of a printer on, three quarters of
+a millimetre, the better repair counts more, and it makes room for the emblem. Rounder corners
+and filled hollows looked softer and were read less often. As it is now, the best
+reader manages it as often as the plain code it replaced, the second one almost as often, and
+the weakest one less often, above all on a page from a black and white printer. Real phones
+have not tried it yet.
 
 **The Back button of Android leads to Family first**, as in other apps, and closes a window
 before that. Nothing is written into the history of the browser for it (`CloseWatcher` in
@@ -156,20 +189,23 @@ that nobody takes it for their own. The dark look follows the phone.
 "backup". Arabic has correct plurals, fits women and men alike, and never has "·" beside
 a number, because it looks like ٠. An age is counted in سنة, the ordinary word for it.
 
-**The name.** كل عام are the first two words of the wish for a birthday, كل عام وأنتم بخير,
-and say what a birthday does: it comes every year, in both calendars. The first name was Kin:
-كِن without vowel marks reads as "kun" and says nothing about the app. A draft of 2.0.0 was
-called سنين. The owner preferred عام, and old dictionaries agree in part: they say سنة more
-often of a hard year and عام of a good one. It is no rule, and both words are used in good
-wishes, so never write that سنة is an unlucky word. عام alone cannot be the name, because
-without vowel marks it also means "general", as in the settings of an Arabic iPhone.
+**The name.** عام is "year". The owner chose it: one short word that everybody knows, with a
+good sound. The app shows two of them, عامٌ للشمس وعامٌ للقمر, a year by the sun and a year by the
+moon, as in the icon, and everybody has a birthday in each. Help says so. Al-Raghib al-Isfahani
+writes that سنة is often used of a hard, dry year and عام of one with ease and plenty. That is no
+rule, and both words are used in good wishes, so never write that سنة is an unlucky word.
 
-In a sentence always write "التطبيق" or "تطبيق «كل عام»" with the marks: the bare words read as
-"every year". They stand alone only below the icon, beside the logo and at the start of a
-title. Never put them beside a year, and never on a greeting, which is from a person and
-begins with the same words. In Latin letters it is always Kul Aam, two words with a double a,
-because other spellings are rude words in other languages. The internal names stay; see
-README.md.
+Without vowel marks the same letters are also عامّ, "general", as in the settings of an Arabic
+phone. So the name never stands there without help: the first page says below it what the app
+does, and in a sentence it is always "التطبيق" or "تطبيق «عام»" with the marks. It stands alone
+only below the icon, beside the logo and at the start of a title. Never put it beside a number,
+because "عام ٢٠٢٧" is simply the year 2027, and never on a greeting, which is from a person and
+begins with كل عام. In Latin letters it is always Aam with a double a: "Am" is an English word,
+and a rude one in Turkish. The internal names stay; see README.md.
+
+Names that were given up: Kin, because كِن without vowel marks reads as "kun" and says
+nothing about the app; سنين, in a draft of 2.0.0; and كل عام, "Kul Aam", in 2.0.0, which sounds
+like the beginning of a wish.
 
 **Say what happened, then offer the way out.** Every state in which a family could be
 lost has its own message and its own button: nothing is being saved, the saved copy

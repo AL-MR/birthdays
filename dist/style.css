@@ -1,4 +1,4 @@
-/* Kul Aam. From the general to the particular: colours, type and controls, the band
+/* Aam. From the general to the particular: colours, type and controls, the band
    at the top, the three pages, the windows, and last what changes with the width,
    large text, high contrast and paper. Sizes follow the reader's own text size. */
 
@@ -115,7 +115,7 @@ html[dir=rtl] select { background-position:left min(.8rem,2.5vw) center; }
 /* The band: the name, the pages, today in both calendars, and who is next. */
 .site-header { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; padding:.6rem max(var(--side),calc((100vw - 56rem)/2)); background:var(--night); color:var(--cream); }
 .site-header :focus-visible,.hero :focus-visible { outline-color:var(--gold); }
-.brand { display:flex; align-items:center; gap:.6rem; min-height:48px; font-size:1.35rem; font-weight:600; text-decoration:none; }
+.brand { display:flex; align-items:center; gap:.6rem; min-height:48px; font-size:1.65rem; font-weight:600; text-decoration:none; }
 .brand-mark { flex:none; width:2.15rem; height:2.15rem; }
 .brand-mark svg { display:block; width:100%; height:100%; border-radius:.6rem; outline:1px solid #ffffff2e; }
 .header-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.5rem; margin-inline-start:auto; }
@@ -310,12 +310,13 @@ button.menu-row:hover { background:var(--tint); }
 /* What the code on paper means. As long as there is none, the line takes no room. */
 #code-note { grid-column:1/-1; margin:0; }
 #code-note:empty { margin-top:-.6rem; }
-.share-qr { display:grid; justify-items:center; gap:.6rem; padding:var(--side); border-radius:var(--round); background:var(--sunk); text-align:center; }
-.share-qr canvas { width:min(100%,17rem,62vh); height:auto; border-radius:.6rem; }
+.share-qr { position:relative; display:grid; justify-items:center; gap:.8rem; padding:calc(var(--side) + .4rem) var(--side) calc(var(--side) + .1rem); border-radius:var(--round); background:linear-gradient(var(--night),var(--night-2)); text-align:center; }
+.share-qr canvas { width:min(100%,18rem,62vh); height:auto; border-radius:.9rem; }
 /* A large family makes a fine pattern, which a camera only reads when it is large. */
-.share-qr:has(.dense) { padding:min(.6rem,2.5vw); }
 .share-qr canvas.dense { width:min(100%,24rem,80vh); }
-.share-qr figcaption { max-width:22rem; color:var(--muted); font-size:.9375rem; }
+.share-qr::before { content:''; position:absolute; inset:min(.35rem,1.6vw); border:1px solid var(--gold); border-radius:calc(var(--round) - .35rem); opacity:.55; pointer-events:none; }
+@media (max-width:30rem) { .share-qr:has(.dense) { padding:min(.6rem,2.5vw) min(.6rem,2.5vw) var(--side); } .share-qr:has(.dense)::before { content:none; } }
+.share-qr figcaption { max-width:22rem; color:var(--cream); font-size:.9375rem; }
 #share-long .button { margin-top:.6rem; }
 .choose { border:1px solid var(--line); border-radius:var(--round-control); }
 .choose summary { display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .6rem; width:100%; padding:.5rem min(.85rem,3.5vw); border-radius:var(--round-control); cursor:pointer; list-style:none; }
@@ -451,7 +452,7 @@ html[data-embedded] body>:not(#embedded-notice) { display:none!important; }
 }
 @media (max-width:360px) {
  .site-header { gap:.35rem; }
- .brand { gap:.4rem; font-size:1.2rem; }
+ .brand { gap:.4rem; font-size:1.45rem; }
  .header-actions { gap:.35rem; }
  .header-actions .button { padding-inline:.7rem; }
  .header-actions .ui-icon { display:none; }

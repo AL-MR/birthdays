@@ -1,6 +1,6 @@
 {
-  "name": "kul-aam",
-  "version": "2.0.0",
+  "name": "aam",
+  "version": "2.1.0",
   "private": true,
   "description": "Family ages and birthdays in the Gregorian and Hijri calendars",
   "type": "module",
@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.64.0",
+    "jsqr": "1.4.0",
     "vite": "8.4.6"
   }
 }

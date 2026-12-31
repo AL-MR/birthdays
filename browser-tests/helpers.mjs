@@ -1,4 +1,5 @@
 import {test as base,expect} from '@playwright/test';
+import jsQR from 'jsqr';
 import '../dist/vendor/pako.min.js';
 import {encode,decode,calendars} from '../dist/core.js';
 
@@ -84,3 +85,14 @@ export const largeText=(page,size='200%')=>page.evaluate(size=>{document.documen
 export const watchClipboard=page=>page.addInitScript(()=>{window.copied=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copied.push(text)}}})});
 export const copiedText=page=>page.evaluate(()=>window.copied.at(-1)??null);
 export const copiedPeople=async page=>decode(new URL(await copiedText(page)).hash);
+
+/* What a camera sees. */
+// Another program reads the QR code, not the one that made it: on a canvas, or on a part of a
+// JPEG file. The answer is the text in it, or null.
+const grey=canvas=>{const {width,height}=canvas,{data}=canvas.getContext('2d').getImageData(0,0,width,height);let text='';for(let i=0;i<data.length;i+=4)text+=String.fromCharCode(Math.round(.3*data[i]+.59*data[i+1]+.11*data[i+2]));return [width,height,btoa(text)]};
+const read=([width,height,text])=>{const dots=new Uint8ClampedArray(width*height*4).fill(255);Buffer.from(text,'base64').forEach((light,i)=>dots.fill(light,i*4,i*4+3));return jsQR(dots,width,height)?.data??null};
+export const scan=async canvas=>read(await canvas.evaluate(grey));
+export const scanPart=async(page,jpeg,[x,y,width])=>read(await page.evaluate(`(async()=>{
+ const image=await createImageBitmap(new Blob([Uint8Array.from(atob('${Buffer.from(jpeg).toString('base64')}'),c=>c.charCodeAt())],{type:'image/jpeg'})),canvas=Object.assign(document.createElement('canvas'),{width:${width},height:${width}});
+ canvas.getContext('2d').drawImage(image,${-x},${-y});return (${grey})(canvas);
+})()`));
